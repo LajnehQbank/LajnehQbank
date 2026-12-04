@@ -1264,6 +1264,19 @@
   .note-item .note-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;}
   .note-item .note-date{font-size:calc(12px * var(--fs,1));color:var(--slate-soft);}
   .note-item .note-actions{display:flex;gap:8px;}
+  /* ---- مهامي ---- */
+  .task-add{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px;}
+  .task-add input{flex:1;min-width:0;font:inherit;font-size:calc(14px * var(--fs,1));color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;}
+  .task-add input:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:var(--cyan);}
+  .task-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:calc(13px * var(--fs,1));color:var(--slate-soft);text-align:right;}
+  .task-summary .task-bar{flex:1;min-width:120px;height:8px;background:var(--line);border-radius:100px;overflow:hidden;}
+  .task-summary .task-bar>div{height:100%;width:0;background:var(--green);border-radius:100px;transition:width .3s ease;}
+  .task-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 16px;text-align:right;}
+  .task-item input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);flex-shrink:0;cursor:pointer;}
+  .task-item .task-title{flex:1;min-width:0;font-size:calc(14.5px * var(--fs,1));color:var(--ink);word-break:break-word;line-height:1.7;}
+  .task-item.done .task-title{text-decoration:line-through;color:var(--slate-soft);}
+  .task-del{background:none;border:none;color:var(--slate-soft);font-size:18px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:8px;}
+  .task-del:hover{color:var(--coral);}
   .settings-back-row{margin-bottom:24px;}
   @media (max-width:760px){
     .sd-head{flex-wrap:wrap;}
@@ -2556,6 +2569,7 @@
       <button type="button" role="tab" class="sd-tab active" id="sdTabReview" aria-selected="true" onclick="setStudentTab('review')">أسئلة للمراجعة <span class="sd-count" id="sdCountReview">0</span></button>
       <button type="button" role="tab" class="sd-tab" id="sdTabSaved" aria-selected="false" onclick="setStudentTab('saved')">الأسئلة المحفوظة <span class="sd-count" id="sdCountSaved">0</span></button>
       <button type="button" role="tab" class="sd-tab" id="sdTabNotes" aria-selected="false" onclick="setStudentTab('notes')">ملاحظاتي <span class="sd-count" id="sdCountNotes">0</span></button>
+      <button type="button" role="tab" class="sd-tab" id="sdTabTasks" aria-selected="false" onclick="setStudentTab('tasks')">مهامي <span class="sd-count" id="sdCountTasks">0</span></button>
     </div>
 
     <div id="reviewQuestionsList" class="saved-q-list" role="tabpanel">
@@ -2575,6 +2589,14 @@
         </div>
       </div>
       <div id="notesList" class="saved-q-list"><div class="saved-q-loading">جارِ التحميل…</div></div>
+    </div>
+    <div id="studentTasksPanel" class="saved-q-list" role="tabpanel" hidden>
+      <div class="task-add">
+        <input type="text" id="taskInput" maxlength="200" placeholder="أضف مهمة جديدة… مثال: مراجعة محاضرة التشريح" onkeydown="if(event.key==='Enter'){event.preventDefault();addTask();}">
+        <button type="button" class="btn-mastered" id="taskAddBtn" onclick="addTask()">إضافة</button>
+      </div>
+      <div class="task-summary" id="taskSummary" hidden></div>
+      <div id="tasksList" class="saved-q-list"><div class="saved-q-loading">جارِ التحميل…</div></div>
     </div>
   </div>
 </section>
@@ -3552,6 +3574,7 @@
     applyFontSize(meta.font_size || 'medium');
     setStudentTab(studentTab);
     renderNotes();
+    renderTasks();
     loadSavedIds().then(()=>{ const c = document.getElementById('sdCountSaved'); if(c) c.textContent = SAVED_IDS.size; });
     // عند عمل رفرش على هذه الصفحة تكون الأسئلة (QUESTIONS) لسا ما انحمّلت، فكانت القوائم تظهر فاضية.
     // ننتظر اكتمال تحميل التطبيق والأسئلة ثم نرسم قائمتي المراجعة والمحفوظات.
@@ -3570,11 +3593,12 @@
   let studentTab = 'review';
   function setStudentTab(t){
     studentTab = t;
-    const rv = document.getElementById('reviewQuestionsList'), sv = document.getElementById('savedQuestionsList'), nv = document.getElementById('studentNotesPanel');
+    const rv = document.getElementById('reviewQuestionsList'), sv = document.getElementById('savedQuestionsList'), nv = document.getElementById('studentNotesPanel'), tv = document.getElementById('studentTasksPanel');
     if(rv) rv.hidden = t!=='review';
     if(sv) sv.hidden = t!=='saved';
     if(nv) nv.hidden = t!=='notes';
-    [['review','sdTabReview'],['saved','sdTabSaved'],['notes','sdTabNotes']].forEach(([k,id])=>{
+    if(tv) tv.hidden = t!=='tasks';
+    [['review','sdTabReview'],['saved','sdTabSaved'],['notes','sdTabNotes'],['tasks','sdTabTasks']].forEach(([k,id])=>{
       const el = document.getElementById(id); if(!el) return;
       el.classList.toggle('active', k===t);
       el.setAttribute('aria-selected', k===t ? 'true' : 'false');
@@ -3886,6 +3910,125 @@
     }catch(err){
       console.error('تعذّر حذف الملاحظة:', err);
       alert('تعذّر حذف الملاحظة. حاول مرة ثانية.');
+    }
+  }
+
+  /* ---------- مهام الطالب (يتطلّب جدول public.student_tasks: شغّل ملف student_tasks.sql في Supabase) ---------- */
+  let STUDENT_TASKS = [];
+
+  function drawTasks(){
+    const box = document.getElementById('tasksList');
+    const cnt = document.getElementById('sdCountTasks');
+    const sum = document.getElementById('taskSummary');
+    const total = STUDENT_TASKS.length;
+    const doneN = STUDENT_TASKS.filter(t=>t.done).length;
+    if(cnt) cnt.textContent = total - doneN;
+    if(sum){
+      sum.hidden = total===0;
+      if(total){
+        const pct = Math.round(doneN/total*100);
+        sum.innerHTML = `<span>أنجزت ${doneN} من ${total}</span><div class="task-bar"><div style="width:${pct}%"></div></div>` +
+          (doneN ? `<button type="button" class="note-btn-ghost" onclick="clearDoneTasks()">مسح المنجزة</button>` : '');
+      }
+    }
+    if(!box) return;
+    if(total===0){
+      box.innerHTML = `<div class="saved-q-empty">ما عندك مهام بعد. أضف أول مهمة من الحقل فوق.</div>`;
+      return;
+    }
+    box.innerHTML = STUDENT_TASKS.map(t=>`
+      <div class="task-item${t.done?' done':''}" id="task-${t.id}">
+        <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id}, this.checked)" aria-label="تم إنجاز المهمة">
+        <span class="task-title" dir="auto">${escapeHtml(t.title)}</span>
+        <button type="button" class="task-del" onclick="deleteTask(${t.id})" aria-label="حذف المهمة">✕</button>
+      </div>`).join('');
+  }
+
+  async function renderTasks(){
+    const box = document.getElementById('tasksList');
+    if(!box || !currentSession) return;
+    try{
+      const { data, error } = await supabaseClient
+        .from('student_tasks')
+        .select('id, title, done, done_at, created_at')
+        .eq('user_id', currentSession.user.id)
+        .order('done', { ascending:true })
+        .order('created_at', { ascending:false });
+      if(error) throw error;
+      STUDENT_TASKS = data || [];
+      drawTasks();
+    }catch(err){
+      console.error('تعذّر جلب المهام (تحقق من إنشاء جدول student_tasks في Supabase):', err);
+      box.innerHTML = `<div class="saved-q-empty">تعذّر تحميل المهام. تأكد من تنفيذ ملف student_tasks.sql في Supabase.</div>`;
+    }
+  }
+
+  async function addTask(){
+    if(!currentSession){ go('login'); return; }
+    const inp = document.getElementById('taskInput'), btn = document.getElementById('taskAddBtn');
+    const title = inp.value.trim();
+    if(!title){ inp.focus(); return; }
+    btn.disabled = true;
+    try{
+      const { error } = await supabaseClient.from('student_tasks')
+        .insert({ user_id: currentSession.user.id, title });
+      if(error) throw error;
+      inp.value = '';
+      await renderTasks();
+      inp.focus();
+    }catch(err){
+      console.error('تعذّر إضافة المهمة:', err);
+      alert('تعذّرت إضافة المهمة. حاول مرة ثانية.');
+    }finally{
+      btn.disabled = false;
+    }
+  }
+
+  async function toggleTask(id, done){
+    if(!currentSession) return;
+    const t = STUDENT_TASKS.find(x=>x.id===id); if(!t) return;
+    const prev = { done:t.done, done_at:t.done_at };
+    t.done = done; t.done_at = done ? new Date().toISOString() : null;
+    drawTasks();
+    try{
+      const { error } = await supabaseClient.from('student_tasks')
+        .update({ done, done_at: t.done_at })
+        .eq('id', id).eq('user_id', currentSession.user.id);
+      if(error) throw error;
+    }catch(err){
+      console.error('تعذّر تحديث المهمة:', err);
+      t.done = prev.done; t.done_at = prev.done_at;
+      drawTasks();
+      alert('تعذّر تحديث المهمة. حاول مرة ثانية.');
+    }
+  }
+
+  async function deleteTask(id){
+    if(!currentSession) return;
+    try{
+      const { error } = await supabaseClient.from('student_tasks')
+        .delete().eq('id', id).eq('user_id', currentSession.user.id);
+      if(error) throw error;
+      STUDENT_TASKS = STUDENT_TASKS.filter(t=>t.id!==id);
+      drawTasks();
+    }catch(err){
+      console.error('تعذّر حذف المهمة:', err);
+      alert('تعذّر حذف المهمة. حاول مرة ثانية.');
+    }
+  }
+
+  async function clearDoneTasks(){
+    if(!currentSession) return;
+    if(!confirm('مسح كل المهام المنجزة؟')) return;
+    try{
+      const { error } = await supabaseClient.from('student_tasks')
+        .delete().eq('user_id', currentSession.user.id).eq('done', true);
+      if(error) throw error;
+      STUDENT_TASKS = STUDENT_TASKS.filter(t=>!t.done);
+      drawTasks();
+    }catch(err){
+      console.error('تعذّر مسح المهام المنجزة:', err);
+      alert('تعذّر مسح المهام المنجزة. حاول مرة ثانية.');
     }
   }
 
