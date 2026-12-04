@@ -928,6 +928,10 @@
     font-size:13px;color:var(--slate);line-height:1.85;direction:ltr;text-align:left;font-family:'IBM Plex Mono','Segoe UI',Arial,sans-serif;
   }
   .explain-box b{display:block;margin-bottom:6px;color:var(--ink);font-family:inherit;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;}
+  /* نسبة الطلاب الذين اختاروا كل خيار */
+  .mcq-option .opt-pct{margin-inline-start:auto;flex:none;padding-left:10px;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--slate-soft);direction:ltr;}
+  .mcq-option.correct .opt-pct{color:var(--green);}
+  .mcq-option.incorrect .opt-pct{color:var(--coral);}
   .finish-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:44px 30px;text-align:center;max-width:600px;width:100%;margin:0 auto;}
   @media (max-width:640px){.finish-card{padding:34px 22px;}}
   .finish-card .f-badge{width:64px;height:64px;border-radius:50%;background:var(--cyan-pale);color:var(--cyan-deep);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;}
@@ -3310,6 +3314,56 @@
     }catch(err){
       console.error('تعذّر تسجيل التقدم (تحقق من إنشاء جدول student_progress في Supabase):', err);
     }
+  }
+
+  /* ---------- إحصائيات الأسئلة: نسبة الطلاب الذين اختاروا كل خيار ----------
+     يتطلّب تنفيذ ملف question_stats.sql في Supabase (جدول question_answers + دالة get_question_stats).
+     نسجّل أول محاولة فقط لكل طالب على كل سؤال. */
+  const questionStatsCache = {};         // question_id -> {total, counts:[...]} أو {failed:true}
+  const statsPending = new Set();        // أسئلة يتم تسجيل إجابتها الآن
+
+  async function recordAnswer(q, selectedIndex){
+    if(!currentSession || !q || q.id==null || q.correctIndex==null) return;
+    try{
+      await supabaseClient.from('question_answers').upsert(
+        [{ user_id: currentSession.user.id, question_id: q.id, selected_index: selectedIndex, is_correct: selectedIndex===q.correctIndex }],
+        { onConflict: 'user_id,question_id', ignoreDuplicates: true }
+      );
+    }catch(err){
+      console.error('تعذّر تسجيل الإجابة (نفّذ question_stats.sql في Supabase):', err);
+    }
+  }
+
+  async function fetchQuestionStats(ids){
+    const need = ids.filter(id => id!=null && !(id in questionStatsCache));
+    if(need.length===0) return false;
+    try{
+      const { data, error } = await supabaseClient.rpc('get_question_stats', { qids: need });
+      if(error) throw error;
+      need.forEach(id => { questionStatsCache[id] = { total:0, counts:[0,0,0,0,0] }; });
+      (data||[]).forEach(r => {
+        const st = questionStatsCache[r.question_id]; if(!st) return;
+        const n = Number(r.cnt)||0;
+        st.counts[r.selected_index] = (st.counts[r.selected_index]||0) + n;
+        st.total += n;
+      });
+    }catch(err){
+      console.error('تعذّر جلب إحصائيات الأسئلة (نفّذ question_stats.sql في Supabase):', err);
+      need.forEach(id => { questionStatsCache[id] = { failed:true }; });
+    }
+    return true;
+  }
+
+  // نسبة كل خيار (نص جاهز للعرض) أو null إذا ما في بيانات
+  function optionPctText(q, idx){
+    const st = questionStatsCache[q.id];
+    if(!st || st.failed || !st.total) return null;
+    return Math.round(((st.counts[idx]||0)/st.total)*100) + '%';
+  }
+
+  async function loadQuestionStats(ids){
+    const fetched = await fetchQuestionStats(ids);
+    if(fetched && state.session) renderSessionStage();   // نعيد الرسم لإظهار النسب
   }
 
   /* ---------- الأسئلة المحفوظة (يتطلّب جدول public.saved_questions في Supabase:
@@ -6419,7 +6473,7 @@
 
   /* ---------- MCQ rendering: 5-option circle system, English, left-to-right ---------- */
   const OPT_LETTERS = ['A','B','C','D','E'];
-  function renderOptionsHtml(q, {selectedIndex=null, revealed=false, clickHandler=null, clickExtraArg=null} = {}){
+  function renderOptionsHtml(q, {selectedIndex=null, revealed=false, clickHandler=null, clickExtraArg=null, showStats=false} = {}){
     if(!q.options || q.options.length<2) return '';
     const rows = q.options.map((opt, idx)=>{
       let cls = 'mcq-option';
@@ -6433,7 +6487,9 @@
       }
       const args = (clickExtraArg!=null ? clickExtraArg+',' : '') + idx;
       const click = (clickHandler && !revealed) ? ` onclick="${clickHandler}(${args})"` : '';
-      return `<div class="${cls}"${click}><span class="opt-letter">${OPT_LETTERS[idx]}</span><span class="opt-text">${opt}</span></div>`;
+      const pct = (revealed && showStats) ? optionPctText(q, idx) : null;
+      const pctHtml = pct ? `<span class="opt-pct">${pct}</span>` : '';
+      return `<div class="${cls}"${click}><span class="opt-letter">${OPT_LETTERS[idx]}</span><span class="opt-text">${opt}</span>${pctHtml}</div>`;
     }).join('');
     return `<div class="mcq-list" dir="ltr">${rows}</div>`;
   }
@@ -6495,9 +6551,23 @@
     const sess = state.session;
     if(!sess) return;
     sess.answers[i] = idx;
-    if(!sess.revealed.has(i)) recordProgress([sess.questions[i].id]);
+    const q = sess.questions[i];
+    const firstTime = !sess.revealed.has(i);
+    if(firstTime) recordProgress([q.id]);
     sess.revealed.add(i);
-    renderSessionStage();
+    if(firstTime && currentSession && q.correctIndex!=null){
+      // نسجّل الإجابة أولاً ثم نجلب النسبة حتى تشمل إجابة الطالب نفسه
+      statsPending.add(q.id);
+      delete questionStatsCache[q.id];
+      renderSessionStage();
+      recordAnswer(q, idx).then(()=>{
+        statsPending.delete(q.id);
+        delete questionStatsCache[q.id];
+        loadQuestionStats([q.id]);
+      });
+    }else{
+      renderSessionStage();
+    }
   }
 
   /* ---------- مؤقّت وضع الاختبار: وقت إجمالي لكامل الاختبار (دقيقة لكل سؤال) ---------- */
@@ -6563,7 +6633,7 @@
         const meta = q.locked
           ? `<span class="locked">🔒 سجّل الدخول لعرض الإجابة النموذجية — <a href="#login" onclick="go('login')">تسجيل الدخول</a></span>`
           : (q.options && q.options.length>=2
-              ? `<div class="mcq-reveal show">${renderOptionsHtml(q,{selectedIndex:userAnswer, revealed:true})}${renderExplanationHtml(q)}${userAnswer==null ? `<div class="explain-box" dir="ltr"><b>Note</b>You did not select an answer for this question.</div>` : ''}</div>`
+              ? `<div class="mcq-reveal show">${renderOptionsHtml(q,{selectedIndex:userAnswer, revealed:true, showStats:true})}${renderExplanationHtml(q)}${userAnswer==null ? `<div class="explain-box" dir="ltr"><b>Note</b>You did not select an answer for this question.</div>` : ''}</div>`
               : `<div class="reveal-box show">${q.modelAnswer ? q.modelAnswer : 'إجابة نموذجية: راجع ملخص المحاضرة — هذا محتوى تجريبي لغايات العرض.'}</div>`);
         return `
           <article class="q-card">
@@ -6581,6 +6651,7 @@
         <div class="side-btns"></div>
         <button class="btn-continue" onclick="backTo('setup')">${state.mode==='study' ? 'إنهاء المذاكرة' : 'إعداد اختبار جديد'}</button>
       </div>`;
+      { const ids = sess.questions.filter(q=>!q.locked && q.options && q.options.length>=2).map(q=>q.id); if(ids.some(id=>!(id in questionStatsCache))) loadQuestionStats(ids); }
       return;
     }
     if(state.mode==='study'){
@@ -6597,7 +6668,7 @@
       if(q.locked){
         metaBlock = `<span class="locked">🔒 سجّل الدخول لعرض الإجابة النموذجية — <a href="#login" onclick="go('login')">تسجيل الدخول</a></span>`;
       }else if(isMcq){
-        answerBlock = renderOptionsHtml(q, {selectedIndex:sess.answers[i], revealed, clickHandler: revealed ? null : 'selectStudyOption', clickExtraArg:i});
+        answerBlock = renderOptionsHtml(q, {selectedIndex:sess.answers[i], revealed, clickHandler: revealed ? null : 'selectStudyOption', clickExtraArg:i, showStats:true});
         if(revealed) answerBlock += renderExplanationHtml(q);
       }else{
         metaBlock = `<button onclick="toggleReveal(${i})">${revealed?'إخفاء الإجابة':'عرض الإجابة النموذجية'}</button>`;
@@ -6632,6 +6703,7 @@
           </div>
           ${examMapHtml(sess, (qq,k)=>sess.revealed.has(k), doneCount, sess.questions.length)}
         </div>`;
+      if(revealed && isMcq && !q.locked && !statsPending.has(q.id) && !(q.id in questionStatsCache)) loadQuestionStats([q.id]);
       return;
     }
     // exam mode
