@@ -187,6 +187,20 @@
       linear-gradient(to left, rgba(12,18,23,.78) 0%, rgba(12,18,23,.55) 55%, rgba(12,18,23,.3) 100%),
       linear-gradient(to bottom, rgba(12,18,23,.3) 0%, rgba(12,18,23,0) 40%, rgba(12,18,23,.5) 100%);
   }
+  /* تلاشي تدريجي لأسفل الصورة باتجاه لون خلفية الصفحة */
+  .hero::after{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:clamp(110px,22%,190px);z-index:-1;pointer-events:none;
+    background:linear-gradient(to bottom,
+      rgba(244,248,250,0) 0%, rgba(244,248,250,.05) 15%, rgba(244,248,250,.15) 30%,
+      rgba(244,248,250,.32) 45%, rgba(244,248,250,.55) 60%, rgba(244,248,250,.78) 75%,
+      rgba(244,248,250,.93) 88%, var(--paper) 100%);
+  }
+  html[data-theme="dark"] .hero::after{
+    background:linear-gradient(to bottom,
+      rgba(21,28,34,0) 0%, rgba(21,28,34,.05) 15%, rgba(21,28,34,.15) 30%,
+      rgba(21,28,34,.32) 45%, rgba(21,28,34,.55) 60%, rgba(21,28,34,.78) 75%,
+      rgba(21,28,34,.93) 88%, var(--paper) 100%);
+  }
   .hero-arch{display:none;}
   .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center;}
   .eyebrow{
@@ -1169,7 +1183,8 @@
     /* موبايل/تابلت: الصورة كبانر كامل فوق (القلعة ظاهرة) والنص تحتها على خلفية داكنة */
     .hero{--hero-img-h:clamp(270px,82vw,460px);display:block;min-height:0;background:#1f2a33;padding:calc(var(--hero-img-h) - 8px) 0 56px;}
     .hero-grid{grid-template-columns:1fr;gap:30px;}
-    .hero-bg{bottom:auto;height:var(--hero-img-h);-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);}
+    .hero-bg{bottom:auto;height:var(--hero-img-h);-webkit-mask-image:linear-gradient(to bottom,#000 40%,rgba(0,0,0,.92) 52%,rgba(0,0,0,.72) 64%,rgba(0,0,0,.45) 76%,rgba(0,0,0,.2) 88%,transparent 100%);mask-image:linear-gradient(to bottom,#000 40%,rgba(0,0,0,.92) 52%,rgba(0,0,0,.72) 64%,rgba(0,0,0,.45) 76%,rgba(0,0,0,.2) 88%,transparent 100%);}
+    .hero::after{display:none;}
     .hero-bg img{object-position:86% 70%;}
     .hero-bg::after,html[data-theme="dark"] .hero-bg::after{background:linear-gradient(to bottom,rgba(20,30,38,.18) 0%,rgba(20,30,38,0) 50%);}
     .hero .eyebrow{background:rgba(31,42,51,.55);}
