@@ -1264,31 +1264,58 @@
   .note-item .note-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;}
   .note-item .note-date{font-size:calc(12px * var(--fs,1));color:var(--slate-soft);}
   .note-item .note-actions{display:flex;gap:8px;}
-  /* ---- مهامي (يومية / أسبوعية) ---- */
-  .task-add{display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px;}
-  .task-add input[type=text]{flex:1 1 220px;min-width:0;font:inherit;font-size:calc(14px * var(--fs,1));color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;}
-  .task-add input[type=text]:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:var(--cyan);}
-  .task-kind{display:flex;background:var(--paper);border:1.5px solid var(--line);border-radius:100px;padding:3px;gap:2px;}
-  .task-kind button{border:none;background:none;color:var(--slate);font:inherit;font-weight:700;font-size:calc(13px * var(--fs,1));padding:7px 14px;border-radius:100px;cursor:pointer;}
-  .task-kind button.active{background:var(--cyan);color:#fff;}
-  .task-section{text-align:right;}
-  .task-section-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 10px;}
-  .task-section-head h3{font-size:calc(16px * var(--fs,1));font-weight:800;color:var(--ink);}
-  .task-section-head .task-sub{font-size:calc(12.5px * var(--fs,1));color:var(--slate-soft);}
-  .task-section-head .task-bar{flex:1;min-width:100px;height:8px;background:var(--line);border-radius:100px;overflow:hidden;}
-  .task-section-head .task-bar>div{height:100%;width:0;background:var(--green);border-radius:100px;transition:width .3s ease;}
-  .task-section-head .task-frac{font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--slate);}
-  .task-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;}
-  .task-box{position:relative;display:flex;flex-direction:column;gap:12px;min-height:110px;background:var(--card);border:2px solid var(--line);border-radius:var(--radius-md);padding:14px;text-align:right;cursor:pointer;transition:border-color .15s,background .15s,transform .15s;}
-  .task-box:hover{border-color:var(--cyan);transform:translateY(-2px);}
-  .task-box .task-check{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--paper);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:900;flex-shrink:0;}
-  .task-box .task-title{font-size:calc(14.5px * var(--fs,1));line-height:1.7;color:var(--ink);word-break:break-word;}
-  .task-box.done{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--card));}
-  .task-box.done .task-check{background:var(--green);border-color:var(--green);}
-  .task-box.done .task-title{text-decoration:line-through;color:var(--slate-soft);}
-  .task-box .task-del{position:absolute;top:8px;left:8px;background:none;border:none;color:var(--slate-soft);font-size:15px;line-height:1;cursor:pointer;padding:4px 7px;border-radius:8px;}
-  .task-box .task-del:hover{color:var(--coral);}
-  .task-empty{grid-column:1/-1;}
+  /* ---- مهامي: ورقة مهام (محرر + معاينة) ---- */
+  .ts-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;text-align:right;}
+  .ts-chip{border:1.5px solid var(--line);background:var(--card);color:var(--slate);font:inherit;font-weight:700;font-size:calc(13px * var(--fs,1));padding:8px 16px;border-radius:100px;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ts-chip.active{background:var(--cyan);border-color:var(--cyan);color:#fff;}
+  .ts-chip.new{border-style:dashed;color:var(--cyan-deep);}
+  .ts-layout{display:grid;grid-template-columns:minmax(300px,430px) 1fr;gap:18px;align-items:start;}
+  @media(max-width:860px){.ts-layout{grid-template-columns:1fr;}}
+  .ts-col{display:flex;flex-direction:column;gap:14px;min-width:0;}
+  .ts-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px 18px;text-align:right;display:flex;flex-direction:column;gap:12px;}
+  .ts-card h4{font-size:calc(15px * var(--fs,1));font-weight:800;color:var(--ink);display:flex;justify-content:space-between;align-items:center;}
+  .ts-card h4 small{font-weight:600;color:var(--slate-soft);font-size:calc(12px * var(--fs,1));}
+  .ts-label{font-size:calc(12px * var(--fs,1));color:var(--slate-soft);margin-bottom:-6px;}
+  .ts-card input[type=text],.ts-card input[type=date]{width:100%;font:inherit;font-size:calc(14px * var(--fs,1));color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;}
+  .ts-card input:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:var(--cyan);}
+  .ts-seg{display:flex;gap:8px;}
+  .ts-seg button{flex:1;font:inherit;font-weight:700;font-size:calc(13px * var(--fs,1));padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--slate);cursor:pointer;}
+  .ts-seg button.active{border-color:var(--cyan);background:var(--cyan-pale);color:var(--cyan-deep);}
+  .ts-check{display:flex;align-items:center;gap:8px;font-size:calc(13px * var(--fs,1));color:var(--slate);cursor:pointer;}
+  .ts-swatches{display:flex;gap:10px;flex-wrap:wrap;}
+  .ts-swatch{width:34px;height:34px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0;}
+  .ts-swatch.active{box-shadow:0 0 0 2.5px var(--ink);}
+  .ts-add{display:flex;gap:8px;}
+  .ts-add input{flex:1;min-width:0;}
+  .ts-items{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow:auto;}
+  .ts-irow{display:flex;align-items:center;gap:6px;background:var(--paper);border-radius:12px;padding:6px 8px;}
+  .ts-irow input[type=text]{flex:1;min-width:0;background:transparent;border:none;padding:6px 4px;}
+  .ts-irow input[type=checkbox]{width:18px;height:18px;accent-color:var(--cyan);flex-shrink:0;cursor:pointer;}
+  .ts-ibtn{background:none;border:none;color:var(--slate-soft);cursor:pointer;font-size:15px;line-height:1;padding:5px 7px;border-radius:8px;}
+  .ts-ibtn:hover{color:var(--cyan-deep);background:var(--cyan-pale);}
+  .ts-ibtn.del:hover{color:var(--coral);background:transparent;}
+  .ts-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .ts-msg{font-size:calc(12.5px * var(--fs,1));color:var(--slate-soft);min-height:18px;}
+  .ts-msg.err{color:var(--coral);}
+  .ts-preview-wrap{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px;overflow:auto;}
+  .ts-sheet{--tsc:#4A3550;position:relative;min-height:520px;max-width:560px;margin:0 auto;padding:26px 22px 40px;border-radius:14px;background:#fff;color:#1C262E;box-shadow:0 10px 30px -16px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px;}
+  .ts-sheet.paper{background-color:#ebebeb;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .45 0 0 0 0 .45 0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
+  .ts-sheet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:13px;color:#4b5560;}
+  .ts-sheet-kind{background:var(--tsc);color:#fff;border-radius:100px;padding:3px 12px;font-weight:700;font-size:12px;}
+  .ts-sheet-title{font-size:28px;font-weight:900;line-height:1.35;color:#1C262E;word-break:break-word;}
+  .ts-sheet-motto{font-size:15px;font-style:italic;color:var(--tsc);font-weight:700;word-break:break-word;}
+  .ts-sheet-list{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
+  .ts-row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:10px;border-inline-start:5px solid var(--tsc);padding:13px 16px;font-size:17px;line-height:1.5;color:#1C262E;cursor:pointer;box-shadow:0 2px 6px -3px rgba(0,0,0,.25);word-break:break-word;}
+  .ts-row .ts-box{width:24px;height:24px;flex-shrink:0;border:2.5px solid var(--tsc);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:900;line-height:1;}
+  .ts-row.done .ts-box{background:var(--tsc);}
+  .ts-row.done .ts-txt{text-decoration:line-through;opacity:.55;}
+  .ts-sheet-empty{text-align:center;color:#7a838b;padding:40px 10px;font-size:14px;}
+  .ts-sheet-foot{margin-top:auto;padding-top:14px;text-align:center;font-size:11px;color:#7a838b;}
+  @media print{
+    body.ts-printing *{visibility:hidden !important;}
+    body.ts-printing #tsSheet,body.ts-printing #tsSheet *{visibility:visible !important;}
+    body.ts-printing #tsSheet{position:absolute;top:0;right:0;left:0;margin:0 auto;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
   .settings-back-row{margin-bottom:24px;}
   @media (max-width:760px){
     .sd-head{flex-wrap:wrap;}
@@ -2603,15 +2630,50 @@
       <div id="notesList" class="saved-q-list"><div class="saved-q-loading">جارِ التحميل…</div></div>
     </div>
     <div id="studentTasksPanel" class="saved-q-list" role="tabpanel" hidden>
-      <div class="task-add">
-        <input type="text" id="taskInput" maxlength="200" placeholder="اكتب مهمتك… مثال: مراجعة محاضرة التشريح" onkeydown="if(event.key==='Enter'){event.preventDefault();addTask();}">
-        <div class="task-kind" role="group" aria-label="نوع المهمة">
-          <button type="button" id="taskKindDaily" class="active" onclick="setTaskKind('daily')">يومية</button>
-          <button type="button" id="taskKindWeekly" onclick="setTaskKind('weekly')">أسبوعية</button>
+      <div class="ts-chips" id="tsChips"></div>
+      <div class="ts-layout">
+        <div class="ts-col">
+          <div class="ts-card">
+            <h4>إعدادات الورقة</h4>
+            <div class="ts-seg">
+              <button type="button" id="tsDirLtr" onclick="setTsDir(false)">English (LTR)</button>
+              <button type="button" id="tsDirRtl" onclick="setTsDir(true)">عربي (RTL)</button>
+            </div>
+            <label class="ts-check"><input type="checkbox" id="tsPaper" onchange="setTsPaper(this.checked)"> استخدام خلفية ورقية</label>
+            <div class="ts-label">اللون</div>
+            <div class="ts-swatches" id="tsSwatches"></div>
+            <div class="ts-label">نوع الورقة</div>
+            <div class="ts-seg">
+              <button type="button" id="tsKindDaily" onclick="setTsKind('daily')">يومية</button>
+              <button type="button" id="tsKindWeekly" onclick="setTsKind('weekly')">أسبوعية</button>
+            </div>
+            <div class="ts-label">العنوان</div>
+            <input type="text" id="tsTitle" maxlength="80" placeholder="مثال: مهام اليوم" oninput="onTsField('title',this.value)">
+            <div class="ts-label">عبارة تحفيزية</div>
+            <input type="text" id="tsMotto" maxlength="100" placeholder="مثال: بالتوفيق!" oninput="onTsField('motto',this.value)">
+            <div class="ts-label">التاريخ</div>
+            <input type="date" id="tsDate" oninput="onTsField('sheet_date',this.value)">
+          </div>
+          <div class="ts-card">
+            <h4>العناصر <small id="tsItemCount">0/40</small></h4>
+            <div class="ts-add">
+              <input type="text" id="tsNewItem" maxlength="120" placeholder="أضف مهمة جديدة…" onkeydown="if(event.key==='Enter'){event.preventDefault();addTsItem();}">
+              <button type="button" class="btn-mastered" onclick="addTsItem()">إضافة</button>
+            </div>
+            <div class="ts-items" id="tsItems"></div>
+          </div>
+          <div class="ts-card">
+            <div class="ts-actions">
+              <button type="button" class="btn-mastered" id="tsSaveBtn" onclick="saveSheet()">حفظ الورقة</button>
+              <button type="button" class="note-btn-ghost" onclick="downloadSheet()">تحميل كصورة</button>
+              <button type="button" class="note-btn-ghost" onclick="printSheet()">طباعة</button>
+              <button type="button" class="note-btn-ghost" id="tsDelBtn" onclick="deleteSheet()" hidden>حذف الورقة</button>
+            </div>
+            <div class="ts-msg" id="tsMsg"></div>
+          </div>
         </div>
-        <button type="button" class="btn-mastered" id="taskAddBtn" onclick="addTask()">إضافة</button>
+        <div class="ts-preview-wrap"><div class="ts-sheet paper" id="tsSheet"></div></div>
       </div>
-      <div id="tasksBoard"><div class="saved-q-loading">جارِ التحميل…</div></div>
     </div>
   </div>
 </section>
@@ -3928,135 +3990,255 @@
     }
   }
 
-  /* ---------- مهام الطالب اليومية/الأسبوعية (يتطلّب جدول public.student_tasks: شغّل ملف student_tasks.sql في Supabase)
-     التأشير يُخزَّن كمفتاح فترة (done_period): تاريخ اليوم للمهام اليومية، وتاريخ بداية الأسبوع (السبت) للأسبوعية،
-     فتُصفَّر المهمة تلقائياً مع بداية يوم أو أسبوع جديد بدون أي عملية إضافية. ---------- */
-  let STUDENT_TASKS = [];
-  let taskKind = 'daily';
+  /* ---------- أوراق المهام (يتطلّب جدول public.student_task_sheets: شغّل ملف student_task_sheets.sql في Supabase)
+     كل ورقة: عنوان + عبارة تحفيزية + تاريخ + لون + نوع (يومية/أسبوعية) + عناصر.
+     تأشير العنصر يُخزَّن كمفتاح فترة (d): تاريخ اليوم للورقة اليومية، وبداية الأسبوع (السبت) للأسبوعية،
+     فيتصفّر التأشير تلقائياً مع يوم أو أسبوع جديد. ---------- */
+  const TS_COLORS = ['#2B3138','#4A3550','#0F6E7C','#6B7075','#7B5A86','#1FA2B5'];
+  const TS_MAX_ITEMS = 40;
+  let TASK_SHEETS = [];
+  let TS = null;
+  let tsSaveTimer = null;
 
   function pad2(n){ return String(n).padStart(2,'0'); }
   function ymd(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
   function periodKey(kind){
     const d = new Date();
-    if(kind==='weekly'){
-      // الأسبوع يبدأ السبت: getDay() السبت = 6
-      d.setDate(d.getDate() - ((d.getDay()+1) % 7));
-    }
+    if(kind==='weekly') d.setDate(d.getDate() - ((d.getDay()+1) % 7)); // الأسبوع يبدأ السبت
     return ymd(d);
   }
-  function isTaskDone(t){ return t.done_period === periodKey(t.kind); }
-
-  function setTaskKind(k){
-    taskKind = k;
-    document.getElementById('taskKindDaily').classList.toggle('active', k==='daily');
-    document.getElementById('taskKindWeekly').classList.toggle('active', k==='weekly');
+  function tsDone(it){ return !!it.d && it.d === periodKey(TS.kind); }
+  function newSheetObj(){
+    return { id:null, title:'', motto:'', sheet_date:ymd(new Date()), color:TS_COLORS[1], kind:'daily', rtl:true, paper:true, items:[] };
+  }
+  function tsMsg(text, isErr){
+    const m = document.getElementById('tsMsg'); if(!m) return;
+    m.textContent = text || ''; m.classList.toggle('err', !!isErr);
   }
 
-  function taskSectionHtml(kind, title, sub){
-    const list = STUDENT_TASKS.filter(t=>t.kind===kind);
-    const doneN = list.filter(isTaskDone).length;
-    const pct = list.length ? Math.round(doneN/list.length*100) : 0;
-    const boxes = list.length ? list.map(t=>`
-        <div class="task-box${isTaskDone(t)?' done':''}" role="checkbox" tabindex="0" aria-checked="${isTaskDone(t)}"
-             onclick="toggleTask(${t.id})" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleTask(${t.id});}">
-          <button type="button" class="task-del" onclick="event.stopPropagation();deleteTask(${t.id})" aria-label="حذف المهمة">✕</button>
-          <div class="task-check">${isTaskDone(t)?'✓':''}</div>
-          <div class="task-title" dir="auto">${escapeHtml(t.title)}</div>
-        </div>`).join('')
-      : `<div class="saved-q-empty task-empty">ما عندك مهام ${kind==='daily'?'يومية':'أسبوعية'} بعد. أضف مهمة من الحقل فوق.</div>`;
-    return `
-      <div class="task-section">
-        <div class="task-section-head">
-          <h3>${title}</h3>
-          <span class="task-sub">${sub}</span>
-          <div class="task-bar"><div style="width:${pct}%"></div></div>
-          <span class="task-frac">${doneN} / ${list.length}</span>
-        </div>
-        <div class="task-grid">${boxes}</div>
-      </div>`;
-  }
-
-  function drawTasks(){
-    const board = document.getElementById('tasksBoard');
+  function drawTsChips(){
+    const box = document.getElementById('tsChips'); if(!box) return;
     const cnt = document.getElementById('sdCountTasks');
-    if(cnt) cnt.textContent = STUDENT_TASKS.filter(t=>!isTaskDone(t)).length;
-    if(!board) return;
-    board.innerHTML =
-      taskSectionHtml('daily','📅 مهامي اليومية','تبدأ من جديد كل يوم') +
-      '<div style="height:18px"></div>' +
-      taskSectionHtml('weekly','🗓️ مهامي الأسبوعية','تبدأ من جديد كل سبت');
+    if(cnt) cnt.textContent = TASK_SHEETS.length;
+    box.innerHTML = TASK_SHEETS.map(r=>
+      `<button type="button" class="ts-chip${TS && TS.id===r.id?' active':''}" onclick="selectSheet(${r.id})">${escapeHtml(r.title || 'ورقة بدون عنوان')}</button>`
+    ).join('') + `<button type="button" class="ts-chip new${TS && TS.id===null?' active':''}" onclick="newSheet()">＋ ورقة جديدة</button>`;
+  }
+
+  function drawTsSwatches(){
+    const box = document.getElementById('tsSwatches'); if(!box) return;
+    box.innerHTML = TS_COLORS.map(c=>
+      `<button type="button" class="ts-swatch${TS.color===c?' active':''}" style="background:${c}" onclick="setTsColor('${c}')" aria-label="اللون ${c}"></button>`
+    ).join('');
+  }
+
+  function drawTsItems(){
+    const box = document.getElementById('tsItems'); if(!box) return;
+    document.getElementById('tsItemCount').textContent = TS.items.length + '/' + TS_MAX_ITEMS;
+    box.innerHTML = TS.items.map((it,i)=>`
+      <div class="ts-irow">
+        <button type="button" class="ts-ibtn del" onclick="delTsItem(${i})" aria-label="حذف">✕</button>
+        <button type="button" class="ts-ibtn" onclick="moveTsItem(${i},1)" aria-label="تحريك للأسفل">⌄</button>
+        <button type="button" class="ts-ibtn" onclick="moveTsItem(${i},-1)" aria-label="تحريك للأعلى">⌃</button>
+        <input type="text" maxlength="120" value="${escapeHtml(it.t).replace(/"/g,'&quot;')}" dir="auto" oninput="editTsItem(${i},this.value)">
+        <input type="checkbox" ${tsDone(it)?'checked':''} onchange="toggleTsItem(${i})" aria-label="تم الإنجاز">
+      </div>`).join('');
+  }
+
+  function drawSheet(){
+    const el = document.getElementById('tsSheet'); if(!el) return;
+    el.style.setProperty('--tsc', TS.color);
+    el.classList.toggle('paper', !!TS.paper);
+    el.dir = TS.rtl ? 'rtl' : 'ltr';
+    const d = TS.sheet_date ? new Date(TS.sheet_date+'T12:00:00') : null;
+    const dateTxt = d && !isNaN(d) ? d.toLocaleDateString('en-GB') : '';
+    const kindTxt = TS.kind==='weekly' ? (TS.rtl?'أسبوعية':'Weekly') : (TS.rtl?'يومية':'Daily');
+    el.innerHTML = `
+      <div class="ts-sheet-top"><span>${dateTxt}</span><span class="ts-sheet-kind">${kindTxt}</span></div>
+      <div class="ts-sheet-title" dir="auto">${escapeHtml(TS.title) || (TS.rtl?'عنوان الورقة':'Sheet title')}</div>
+      ${TS.motto ? `<div class="ts-sheet-motto" dir="auto">${escapeHtml(TS.motto)}</div>` : ''}
+      <div class="ts-sheet-list">${
+        TS.items.length ? TS.items.map((it,i)=>`
+          <div class="ts-row${tsDone(it)?' done':''}" onclick="toggleTsItem(${i})">
+            <span class="ts-box">${tsDone(it)?'✓':''}</span>
+            <span class="ts-txt" dir="auto">${escapeHtml(it.t)}</span>
+          </div>`).join('')
+        : `<div class="ts-sheet-empty">${TS.rtl?'أضف عناصر من المحرر وستظهر هنا':'Add items from the editor'}</div>`
+      }</div>
+      <div class="ts-sheet-foot">لجنة طب الأسنان</div>`;
+  }
+
+  function loadSheetIntoEditor(){
+    document.getElementById('tsTitle').value = TS.title || '';
+    document.getElementById('tsMotto').value = TS.motto || '';
+    document.getElementById('tsDate').value = TS.sheet_date || '';
+    document.getElementById('tsPaper').checked = !!TS.paper;
+    document.getElementById('tsDelBtn').hidden = TS.id===null;
+    drawTsToggles(); drawTsSwatches(); drawTsItems(); drawSheet(); drawTsChips();
+    tsMsg('');
+  }
+  function drawTsToggles(){
+    document.getElementById('tsDirRtl').classList.toggle('active', !!TS.rtl);
+    document.getElementById('tsDirLtr').classList.toggle('active', !TS.rtl);
+    document.getElementById('tsKindDaily').classList.toggle('active', TS.kind==='daily');
+    document.getElementById('tsKindWeekly').classList.toggle('active', TS.kind==='weekly');
+  }
+
+  function rowToSheet(r){
+    return { id:r.id, title:r.title||'', motto:r.motto||'', sheet_date:r.sheet_date||ymd(new Date()),
+             color:r.color||TS_COLORS[1], kind:r.kind==='weekly'?'weekly':'daily', rtl:r.rtl!==false, paper:r.paper!==false,
+             items:Array.isArray(r.items)?r.items.map(x=>({t:String(x.t||''), d:x.d||null})):[] };
+  }
+
+  async function fetchSheets(){
+    const { data, error } = await supabaseClient
+      .from('student_task_sheets')
+      .select('id, title, motto, sheet_date, color, kind, rtl, paper, items, updated_at')
+      .eq('user_id', currentSession.user.id)
+      .order('updated_at', { ascending:false });
+    if(error) throw error;
+    TASK_SHEETS = data || [];
   }
 
   async function renderTasks(){
-    const board = document.getElementById('tasksBoard');
-    if(!board || !currentSession) return;
+    if(!document.getElementById('tsSheet') || !currentSession) return;
     try{
-      const { data, error } = await supabaseClient
-        .from('student_tasks')
-        .select('id, title, kind, done_period, created_at')
-        .eq('user_id', currentSession.user.id)
-        .order('created_at', { ascending:true });
-      if(error) throw error;
-      STUDENT_TASKS = data || [];
-      drawTasks();
+      await fetchSheets();
+      if(!TS) TS = TASK_SHEETS.length ? rowToSheet(TASK_SHEETS[0]) : newSheetObj();
+      loadSheetIntoEditor();
     }catch(err){
-      console.error('تعذّر جلب المهام (تحقق من تنفيذ student_tasks.sql في Supabase):', err);
-      board.innerHTML = `<div class="saved-q-empty">تعذّر تحميل المهام. تأكد من تنفيذ ملف student_tasks.sql في Supabase.</div>`;
+      console.error('تعذّر جلب أوراق المهام (تحقق من تنفيذ student_task_sheets.sql في Supabase):', err);
+      if(!TS) TS = newSheetObj();
+      loadSheetIntoEditor();
+      tsMsg('تعذّر تحميل أوراقك المحفوظة. تأكد من تنفيذ ملف student_task_sheets.sql في Supabase.', true);
     }
   }
 
-  async function addTask(){
+  function selectSheet(id){
+    if(TS && TS.id===null && (TS.title || TS.items.length) && !confirm('ورقتك الحالية غير محفوظة. تتجاهلها؟')) return;
+    clearTimeout(tsSaveTimer);
+    const r = TASK_SHEETS.find(x=>x.id===id); if(!r) return;
+    TS = rowToSheet(r); loadSheetIntoEditor();
+  }
+  function newSheet(){
+    if(TS && TS.id===null && (TS.title || TS.items.length) && !confirm('ورقتك الحالية غير محفوظة. تتجاهلها؟')) return;
+    clearTimeout(tsSaveTimer);
+    TS = newSheetObj(); loadSheetIntoEditor();
+  }
+
+  function scheduleTsSave(){
+    if(TS.id===null) return;            // الورقة الجديدة تُحفظ بزر «حفظ الورقة»
+    clearTimeout(tsSaveTimer);
+    tsSaveTimer = setTimeout(()=>saveSheet(true), 700);
+  }
+  function onTsField(f, v){ TS[f] = v; drawSheet(); scheduleTsSave(); }
+  function setTsDir(b){ TS.rtl = b; drawTsToggles(); drawSheet(); scheduleTsSave(); }
+  function setTsPaper(b){ TS.paper = b; drawSheet(); scheduleTsSave(); }
+  function setTsColor(c){ TS.color = c; drawTsSwatches(); drawSheet(); scheduleTsSave(); }
+  function setTsKind(k){ TS.kind = k; drawTsToggles(); drawTsItems(); drawSheet(); scheduleTsSave(); }
+
+  function addTsItem(){
+    const inp = document.getElementById('tsNewItem');
+    const t = inp.value.trim();
+    if(!t){ inp.focus(); return; }
+    if(TS.items.length >= TS_MAX_ITEMS){ tsMsg('وصلت للحد الأقصى ('+TS_MAX_ITEMS+' عنصر).', true); return; }
+    TS.items.push({ t, d:null });
+    inp.value = ''; inp.focus();
+    drawTsItems(); drawSheet(); scheduleTsSave();
+  }
+  function editTsItem(i, v){ if(TS.items[i]){ TS.items[i].t = v; drawSheet(); scheduleTsSave(); } }
+  function delTsItem(i){ TS.items.splice(i,1); drawTsItems(); drawSheet(); scheduleTsSave(); }
+  function moveTsItem(i, dir){
+    const j = i+dir; if(j<0 || j>=TS.items.length) return;
+    [TS.items[i], TS.items[j]] = [TS.items[j], TS.items[i]];
+    drawTsItems(); drawSheet(); scheduleTsSave();
+  }
+  function toggleTsItem(i){
+    const it = TS.items[i]; if(!it) return;
+    it.d = tsDone(it) ? null : periodKey(TS.kind);
+    drawTsItems(); drawSheet(); scheduleTsSave();
+  }
+
+  async function saveSheet(silent){
     if(!currentSession){ go('login'); return; }
-    const inp = document.getElementById('taskInput'), btn = document.getElementById('taskAddBtn');
-    const title = inp.value.trim();
-    if(!title){ inp.focus(); return; }
-    btn.disabled = true;
+    clearTimeout(tsSaveTimer);
+    const btn = document.getElementById('tsSaveBtn');
+    if(!silent){ btn.disabled = true; tsMsg('جارِ الحفظ…'); }
+    const payload = {
+      title: TS.title.trim() || null, motto: TS.motto.trim() || null, sheet_date: TS.sheet_date || null,
+      color: TS.color, kind: TS.kind, rtl: TS.rtl, paper: TS.paper,
+      items: TS.items.filter(it=>it.t.trim()).map(it=>({ t:it.t.trim(), d:it.d })),
+      updated_at: new Date().toISOString()
+    };
     try{
-      const { error } = await supabaseClient.from('student_tasks')
-        .insert({ user_id: currentSession.user.id, title, kind: taskKind });
-      if(error) throw error;
-      inp.value = '';
-      await renderTasks();
-      inp.focus();
+      if(TS.id===null){
+        const { data, error } = await supabaseClient.from('student_task_sheets')
+          .insert({ user_id: currentSession.user.id, ...payload }).select('id').single();
+        if(error) throw error;
+        TS.id = data.id;
+        document.getElementById('tsDelBtn').hidden = false;
+      }else{
+        const { error } = await supabaseClient.from('student_task_sheets')
+          .update(payload).eq('id', TS.id).eq('user_id', currentSession.user.id);
+        if(error) throw error;
+      }
+      await fetchSheets(); drawTsChips();
+      if(!silent){
+        tsMsg('تم حفظ الورقة ✓');
+        setTimeout(()=>{ const m = document.getElementById('tsMsg'); if(m && m.textContent==='تم حفظ الورقة ✓') tsMsg(''); }, 2500);
+      }
     }catch(err){
-      console.error('تعذّرت إضافة المهمة:', err);
-      alert('تعذّرت إضافة المهمة. حاول مرة ثانية.');
+      console.error('تعذّر حفظ الورقة (تحقق من تنفيذ student_task_sheets.sql في Supabase):', err);
+      tsMsg('تعذّر حفظ الورقة. حاول مرة ثانية.', true);
     }finally{
       btn.disabled = false;
     }
   }
 
-  async function toggleTask(id){
-    if(!currentSession) return;
-    const t = STUDENT_TASKS.find(x=>x.id===id); if(!t) return;
-    const prev = t.done_period;
-    t.done_period = isTaskDone(t) ? null : periodKey(t.kind);
-    drawTasks();
+  async function deleteSheet(){
+    if(!currentSession || TS.id===null) return;
+    if(!confirm('حذف هذه الورقة نهائياً؟')) return;
+    clearTimeout(tsSaveTimer);
     try{
-      const { error } = await supabaseClient.from('student_tasks')
-        .update({ done_period: t.done_period })
-        .eq('id', id).eq('user_id', currentSession.user.id);
+      const { error } = await supabaseClient.from('student_task_sheets')
+        .delete().eq('id', TS.id).eq('user_id', currentSession.user.id);
       if(error) throw error;
+      await fetchSheets();
+      TS = TASK_SHEETS.length ? rowToSheet(TASK_SHEETS[0]) : newSheetObj();
+      loadSheetIntoEditor();
     }catch(err){
-      console.error('تعذّر تحديث المهمة:', err);
-      t.done_period = prev;
-      drawTasks();
-      alert('تعذّر تحديث المهمة. حاول مرة ثانية.');
+      console.error('تعذّر حذف الورقة:', err);
+      tsMsg('تعذّر حذف الورقة. حاول مرة ثانية.', true);
     }
   }
 
-  async function deleteTask(id){
-    if(!currentSession) return;
-    if(!confirm('حذف هذه المهمة نهائياً؟')) return;
+  function printSheet(){
+    document.body.classList.add('ts-printing');
+    const done = ()=>{ document.body.classList.remove('ts-printing'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  }
+
+  async function downloadSheet(){
+    const el = document.getElementById('tsSheet'); if(!el) return;
+    tsMsg('جارِ تجهيز الصورة…');
     try{
-      const { error } = await supabaseClient.from('student_tasks')
-        .delete().eq('id', id).eq('user_id', currentSession.user.id);
-      if(error) throw error;
-      STUDENT_TASKS = STUDENT_TASKS.filter(t=>t.id!==id);
-      drawTasks();
+      if(!window.html2canvas){
+        await new Promise((res, rej)=>{
+          const sc = document.createElement('script');
+          sc.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+          sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+        });
+      }
+      const canvas = await window.html2canvas(el, { scale:2, backgroundColor:null, useCORS:true });
+      const a = document.createElement('a');
+      a.download = ((TS.title || 'ورقة-مهام').replace(/[\\/:*?"<>|]/g,'-')) + '.png';
+      a.href = canvas.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); a.remove();
+      tsMsg('');
     }catch(err){
-      console.error('تعذّر حذف المهمة:', err);
-      alert('تعذّر حذف المهمة. حاول مرة ثانية.');
+      console.error('تعذّر تحميل الصورة:', err);
+      tsMsg('تعذّر تحميل الصورة. جرّب زر «طباعة» واختر «حفظ كـ PDF».', true);
     }
   }
 
