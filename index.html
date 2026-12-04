@@ -5057,12 +5057,12 @@
         console.warn('admin_rename_batch غير متوفرة أو فشلت — سيتم التحديث مباشرة من المتصفح:', rpc.error);
         const b = await supabaseClient.from('batches').update({ name: trimmed }).eq('id', id);
         if(b.error) throw b.error;
-        const q = await supabaseClient.from('questions').update({ batch: trimmed }).in('batch', oldNames).select('id');
-        const p = await supabaseClient.from('profiles').update({ batch: trimmed }).in('batch', oldNames).select('id');
-        if(q.error) console.error('تعذّر تحديث دفعة الأسئلة:', q.error);
-        if(p.error) console.error('تعذّر تحديث دفعة الطلاب:', p.error);
-        if(q.error || p.error || (studentsWithOld > 0 && !(p.data && p.data.length))){
-          warn = '\n\nتنبيه: تم تغيير اسم الدفعة، لكن تعذّر تحديث الطلاب المسجّلين سابقاً (صلاحيات قاعدة البيانات). شغّل ملف SQL الخاص بدالة admin_rename_batch في Supabase ثم أعد المحاولة.';
+        // لو تم تفعيل الـtrigger في قاعدة البيانات يكون كل شيء انتقل تلقائياً عند تحديث الاسم أعلاه؛ وإلا نحاول يدوياً
+        await supabaseClient.from('questions').update({ batch: trimmed }).in('batch', oldNames);
+        await supabaseClient.from('profiles').update({ batch: trimmed }).in('batch', oldNames);
+        const left = await supabaseClient.from('profiles').select('id').in('batch', oldNames);
+        if(left.error || (left.data && left.data.length)){
+          warn = '\n\nتنبيه: تم تغيير اسم الدفعة، لكن تعذّر تحديث الطلاب المسجّلين سابقاً (صلاحيات قاعدة البيانات). شغّل ملف rename_batch.sql في Supabase مرة وحدة وبعدها يصير التعديل تلقائياً.';
         }
       }
 
@@ -5113,6 +5113,57 @@
         <span>${b.name}</span>
         <button class="btn-icon-sm" onclick="editBatch(${b.id}, '${String(b.name).replace(/'/g, "\\'")}')">✏️ تعديل</button>
       </div>`).join('');
+    renderOrphanBatches();
+  }
+
+  /* أسماء دفعات قديمة ما زالت عند بعض الطلاب (مثلاً بعد إعادة تسمية قبل إصلاح المشكلة) — نعرضها مع زر نقلها لدفعة حالية */
+  async function renderOrphanBatches(){
+    const list = document.getElementById('batchesManageList');
+    if(!list) return;
+    let box = document.getElementById('batchesOrphans');
+    if(!box){ box = document.createElement('div'); box.id = 'batchesOrphans'; list.insertAdjacentElement('afterend', box); }
+    if(!ADMIN_STUDENTS.length) await loadAdminStudents();
+    const known = new Set(ADMIN_BATCHES.map(b=>batchKey(b.name)));
+    const orphans = {};
+    ADMIN_STUDENTS.forEach(st=>{
+      if(st.batch && !known.has(batchKey(st.batch))) orphans[st.batch] = (orphans[st.batch]||0) + 1;
+    });
+    const names = Object.keys(orphans);
+    if(!names.length || !ADMIN_BATCHES.length){ box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="analytics-block" style="margin-top:18px">
+      <h3>دفعات قديمة غير مرتبطة</h3>
+      <p style="color:var(--slate-soft);font-size:calc(13.5px * var(--fs,1));margin-bottom:10px">هذه الأسماء ما زالت مسجّلة عند بعض الطلاب ولا توجد في قائمة الدفعات. انقلهم لدفعة حالية.</p>
+      ${names.map((n,i)=>`<div class="subject-manage-row">
+        <span>${escapeHtml(n)} (${orphans[n]} طالب)</span>
+        <select id="orphanTarget${i}">${ADMIN_BATCHES.map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('')}</select>
+        <button class="btn-icon-sm" onclick="moveOrphanBatch(${i}, decodeURIComponent('${encodeURIComponent(n)}'))">نقل</button>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  async function moveOrphanBatch(i, oldName){
+    const sel = document.getElementById('orphanTarget'+i);
+    const target = ADMIN_BATCHES.find(b => String(b.id) === sel.value);
+    if(!target) return;
+    if(!confirm(`نقل كل من هم على «${oldName}» (الطلاب والأسئلة) إلى «${target.name}»؟`)) return;
+    try{
+      const rpc = await supabaseClient.rpc('admin_rename_batch', { p_id: target.id, p_new_name: target.name, p_old_names: [oldName] });
+      if(rpc.error){
+        const q = await supabaseClient.from('questions').update({ batch: target.name }).eq('batch', oldName);
+        const p = await supabaseClient.from('profiles').update({ batch: target.name }).eq('batch', oldName).select('id');
+        if(q.error || p.error || !(p.data && p.data.length)){
+          alert('تعذّر نقل الطلاب بسبب صلاحيات قاعدة البيانات. شغّل ملف rename_batch.sql في Supabase ثم أعد المحاولة.');
+          return;
+        }
+      }
+      await loadQuestions();
+      await loadAdminStudents();
+      renderAdminBatches();
+      renderHomeStats();
+    }catch(err){
+      console.error('تعذّر نقل الدفعة القديمة:', err);
+      alert('تعذّر النقل: ' + (err.message || 'خطأ غير معروف'));
+    }
   }
 
   /* ---------- المحاضرات (إدارة إضافة/حذف من لوحة التحكم عبر جدول lectures) ---------- */
