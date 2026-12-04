@@ -1095,6 +1095,22 @@
   .review-foot .you{font-size:12.5px;color:var(--slate-soft);}
   .btn-mastered{background:var(--cyan-pale);color:var(--cyan-deep);border:none;border-radius:100px;padding:9px 16px;font-weight:700;font-size:13px;}
   .btn-mastered:hover{background:var(--cyan);color:#fff;}
+  /* ===== ملاحظات الطالب ===== */
+  .note-composer{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:16px 18px;display:flex;flex-direction:column;gap:10px;text-align:right;}
+  .note-composer input,.note-composer textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;resize:vertical;}
+  .note-composer input:focus,.note-composer textarea:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:var(--cyan);}
+  .note-composer-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .note-composer-foot .note-hint{flex:1;min-width:0;font-size:12.5px;color:var(--slate-soft);}
+  .note-composer-foot .note-hint.err{color:var(--coral);}
+  .btn-mastered:disabled{opacity:.6;cursor:default;}
+  .note-btn-ghost{background:none;border:1.5px solid var(--line);color:var(--slate);border-radius:100px;padding:8px 16px;font-weight:700;font-size:13px;cursor:pointer;}
+  .note-btn-ghost:hover{border-color:var(--coral);color:var(--coral);}
+  .note-item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:16px 18px;text-align:right;}
+  .note-item h4{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+  .note-item .note-body{font-size:14px;line-height:1.9;color:var(--ink);white-space:pre-wrap;word-break:break-word;}
+  .note-item .note-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;}
+  .note-item .note-date{font-size:12px;color:var(--slate-soft);}
+  .note-item .note-actions{display:flex;gap:8px;}
   .settings-back-row{margin-bottom:24px;}
   @media (max-width:760px){
     .sd-head{flex-wrap:wrap;}
@@ -2324,6 +2340,7 @@
     <div class="sd-tabs" role="tablist">
       <button type="button" role="tab" class="sd-tab active" id="sdTabReview" aria-selected="true" onclick="setStudentTab('review')">أسئلة للمراجعة <span class="sd-count" id="sdCountReview">0</span></button>
       <button type="button" role="tab" class="sd-tab" id="sdTabSaved" aria-selected="false" onclick="setStudentTab('saved')">الأسئلة المحفوظة <span class="sd-count" id="sdCountSaved">0</span></button>
+      <button type="button" role="tab" class="sd-tab" id="sdTabNotes" aria-selected="false" onclick="setStudentTab('notes')">ملاحظاتي <span class="sd-count" id="sdCountNotes">0</span></button>
     </div>
 
     <div id="reviewQuestionsList" class="saved-q-list" role="tabpanel">
@@ -2331,6 +2348,18 @@
     </div>
     <div id="savedQuestionsList" class="saved-q-list" role="tabpanel" hidden>
       <div class="saved-q-loading">جارِ التحميل…</div>
+    </div>
+    <div id="studentNotesPanel" class="saved-q-list" role="tabpanel" hidden>
+      <div class="note-composer">
+        <input type="text" id="noteTitle" maxlength="120" placeholder="عنوان الملاحظة (اختياري)">
+        <textarea id="noteBody" rows="4" maxlength="5000" placeholder="اكتب ملاحظتك هنا…"></textarea>
+        <div class="note-composer-foot">
+          <span class="note-hint" id="noteMsg"></span>
+          <button type="button" class="note-btn-ghost" id="noteCancelBtn" onclick="cancelNoteEdit()" hidden>إلغاء التعديل</button>
+          <button type="button" class="btn-mastered" id="noteSaveBtn" onclick="saveNote()">حفظ الملاحظة</button>
+        </div>
+      </div>
+      <div id="notesList" class="saved-q-list"><div class="saved-q-loading">جارِ التحميل…</div></div>
     </div>
   </div>
 </section>
@@ -3267,6 +3296,7 @@
     applyFontSize(meta.font_size || 'medium');
     setStudentTab(studentTab);
     renderSavedQuestionsList();
+    renderNotes();
     loadSavedIds().then(()=>{ const c = document.getElementById('sdCountSaved'); if(c) c.textContent = SAVED_IDS.size; });
     renderStudentDashboard();
   }
@@ -3275,10 +3305,11 @@
   let studentTab = 'review';
   function setStudentTab(t){
     studentTab = t;
-    const rv = document.getElementById('reviewQuestionsList'), sv = document.getElementById('savedQuestionsList');
+    const rv = document.getElementById('reviewQuestionsList'), sv = document.getElementById('savedQuestionsList'), nv = document.getElementById('studentNotesPanel');
     if(rv) rv.hidden = t!=='review';
     if(sv) sv.hidden = t!=='saved';
-    [['review','sdTabReview'],['saved','sdTabSaved']].forEach(([k,id])=>{
+    if(nv) nv.hidden = t!=='notes';
+    [['review','sdTabReview'],['saved','sdTabSaved'],['notes','sdTabNotes']].forEach(([k,id])=>{
       const el = document.getElementById(id); if(!el) return;
       el.classList.toggle('active', k===t);
       el.setAttribute('aria-selected', k===t ? 'true' : 'false');
@@ -3466,6 +3497,129 @@
   async function loadQuestionStats(ids){
     const fetched = await fetchQuestionStats(ids);
     if(fetched && state.session) renderSessionStage();   // نعيد الرسم لإظهار النسب
+  }
+
+  /* ---------- ملاحظات الطالب (يتطلّب جدول public.student_notes: شغّل ملف student_notes.sql في Supabase) ---------- */
+  let STUDENT_NOTES = [];
+  let editingNoteId = null;
+
+  function setNoteMsg(text, isErr){
+    const m = document.getElementById('noteMsg'); if(!m) return;
+    m.textContent = text || '';
+    m.classList.toggle('err', !!isErr);
+  }
+
+  function drawNotes(){
+    const box = document.getElementById('notesList');
+    const cnt = document.getElementById('sdCountNotes');
+    if(cnt) cnt.textContent = STUDENT_NOTES.length;
+    if(!box) return;
+    if(STUDENT_NOTES.length===0){
+      box.innerHTML = `<div class="saved-q-empty">ما عندك ملاحظات بعد. اكتب أول ملاحظة فوق واضغط «حفظ الملاحظة».</div>`;
+      return;
+    }
+    box.innerHTML = STUDENT_NOTES.map(n=>{
+      const d = new Date(n.updated_at || n.created_at);
+      const dateTxt = isNaN(d) ? '' : d.toLocaleDateString('en-GB');
+      return `
+      <div class="note-item" id="note-${n.id}">
+        ${n.title ? `<h4 dir="auto">${escapeHtml(n.title)}</h4>` : ''}
+        <div class="note-body" dir="auto">${escapeHtml(n.content)}</div>
+        <div class="note-foot">
+          <span class="note-date">${dateTxt}</span>
+          <div class="note-actions">
+            <button type="button" class="btn-mastered" onclick="editNote(${n.id})">تعديل</button>
+            <button type="button" class="note-btn-ghost" onclick="deleteNote(${n.id})">حذف</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function renderNotes(){
+    const box = document.getElementById('notesList');
+    if(!box || !currentSession) return;
+    try{
+      const { data, error } = await supabaseClient
+        .from('student_notes')
+        .select('id, title, content, created_at, updated_at')
+        .eq('user_id', currentSession.user.id)
+        .order('updated_at', { ascending:false });
+      if(error) throw error;
+      STUDENT_NOTES = data || [];
+      drawNotes();
+    }catch(err){
+      console.error('تعذّر جلب الملاحظات (تحقق من إنشاء جدول student_notes في Supabase):', err);
+      box.innerHTML = `<div class="saved-q-empty">تعذّر تحميل الملاحظات. تأكد من تنفيذ ملف student_notes.sql في Supabase.</div>`;
+    }
+  }
+
+  async function saveNote(){
+    if(!currentSession){ go('login'); return; }
+    const titleEl = document.getElementById('noteTitle'), bodyEl = document.getElementById('noteBody');
+    const btn = document.getElementById('noteSaveBtn');
+    const title = titleEl.value.trim(), content = bodyEl.value.trim();
+    if(!content){ setNoteMsg('اكتب نص الملاحظة أولاً.', true); bodyEl.focus(); return; }
+    btn.disabled = true; setNoteMsg('جارِ الحفظ…');
+    try{
+      const now = new Date().toISOString();
+      if(editingNoteId!=null){
+        const { error } = await supabaseClient.from('student_notes')
+          .update({ title: title || null, content, updated_at: now })
+          .eq('id', editingNoteId).eq('user_id', currentSession.user.id);
+        if(error) throw error;
+      }else{
+        const { error } = await supabaseClient.from('student_notes')
+          .insert({ user_id: currentSession.user.id, title: title || null, content });
+        if(error) throw error;
+      }
+      titleEl.value = ''; bodyEl.value = '';
+      cancelNoteEdit(true);
+      await renderNotes();
+      setNoteMsg('تم حفظ الملاحظة ✓');
+      setTimeout(()=>{ const m = document.getElementById('noteMsg'); if(m && m.textContent==='تم حفظ الملاحظة ✓') setNoteMsg(''); }, 2500);
+    }catch(err){
+      console.error('تعذّر حفظ الملاحظة (تحقق من إنشاء جدول student_notes في Supabase):', err);
+      setNoteMsg('تعذّر حفظ الملاحظة. حاول مرة ثانية.', true);
+    }finally{
+      btn.disabled = false;
+    }
+  }
+
+  function editNote(id){
+    const n = STUDENT_NOTES.find(x=>x.id===id); if(!n) return;
+    editingNoteId = id;
+    document.getElementById('noteTitle').value = n.title || '';
+    document.getElementById('noteBody').value = n.content || '';
+    document.getElementById('noteSaveBtn').textContent = 'حفظ التعديل';
+    document.getElementById('noteCancelBtn').hidden = false;
+    setNoteMsg('');
+    const b = document.getElementById('noteBody'); b.focus();
+    b.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+
+  function cancelNoteEdit(keepMsg){
+    editingNoteId = null;
+    const t = document.getElementById('noteTitle'), b = document.getElementById('noteBody');
+    if(!keepMsg){ t.value = ''; b.value = ''; setNoteMsg(''); }
+    document.getElementById('noteSaveBtn').textContent = 'حفظ الملاحظة';
+    document.getElementById('noteCancelBtn').hidden = true;
+  }
+
+  async function deleteNote(id){
+    if(!currentSession) return;
+    if(!confirm('حذف هذه الملاحظة نهائياً؟')) return;
+    try{
+      const { error } = await supabaseClient.from('student_notes')
+        .delete().eq('id', id).eq('user_id', currentSession.user.id);
+      if(error) throw error;
+      if(editingNoteId===id) cancelNoteEdit();
+      STUDENT_NOTES = STUDENT_NOTES.filter(n=>n.id!==id);
+      drawNotes();
+    }catch(err){
+      console.error('تعذّر حذف الملاحظة:', err);
+      alert('تعذّر حذف الملاحظة. حاول مرة ثانية.');
+    }
   }
 
   /* ---------- الأسئلة المحفوظة (يتطلّب جدول public.saved_questions في Supabase:
