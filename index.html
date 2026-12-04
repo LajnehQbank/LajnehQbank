@@ -172,12 +172,22 @@
   .tooth-badge.filled::before{background:#fff;}
 
   /* ===== HOME: hero ===== */
-  .hero{position:relative;overflow:hidden;padding:76px 0 60px;}
-  .hero-arch{
-    position:absolute;inset:0;z-index:0;pointer-events:none;
-    display:flex;justify-content:center;align-items:flex-start;
-    opacity:.9;
+  .hero{position:relative;overflow:hidden;padding:96px 0 84px;min-height:clamp(520px,78vh,760px);display:flex;align-items:center;isolation:isolate;background:#2b6fa8;}
+  .hero > .wrap{width:100%;}
+  .hero-bg{position:absolute;inset:0;z-index:-2;pointer-events:none;}
+  .hero-bg img{width:100%;height:100%;object-fit:cover;object-position:70% 85%;display:block;}
+  .hero-bg::after{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(to left, rgba(20,30,38,.62) 0%, rgba(20,30,38,.38) 55%, rgba(20,30,38,.12) 100%),
+      linear-gradient(to bottom, rgba(20,30,38,.28) 0%, rgba(20,30,38,0) 40%, rgba(20,30,38,.35) 100%);
   }
+  html[data-theme="dark"] .hero-bg::after{
+    background:
+      linear-gradient(to left, rgba(12,18,23,.78) 0%, rgba(12,18,23,.55) 55%, rgba(12,18,23,.3) 100%),
+      linear-gradient(to bottom, rgba(12,18,23,.3) 0%, rgba(12,18,23,0) 40%, rgba(12,18,23,.5) 100%);
+  }
+  .hero-arch{display:none;}
   .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center;}
   .eyebrow{
     display:inline-flex;align-items:center;gap:8px;
@@ -185,9 +195,13 @@
     padding:7px 16px;border-radius:100px;font-weight:700;font-size:calc(13px * var(--fs,1));margin-bottom:22px;
   }
   .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);}
-  .hero h1{font-size:calc(46px * var(--fs,1));font-weight:900;line-height:1.28;letter-spacing:-.01em;}
-  .hero h1 em{font-style:normal;color:var(--cyan-deep);}
-  .hero p.lead{margin-top:20px;font-size:calc(17px * var(--fs,1));max-width:520px;}
+  .hero h1{font-size:calc(46px * var(--fs,1));font-weight:900;line-height:1.28;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.35);}
+  .hero h1 em{font-style:normal;color:#7FD6F7;}
+  .hero p.lead{margin-top:20px;font-size:calc(17px * var(--fs,1));max-width:520px;color:rgba(255,255,255,.92);text-shadow:0 1px 10px rgba(0,0,0,.35);}
+  .hero .eyebrow{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+  .hero .eyebrow .dot{background:#7FD6F7;}
+  .hero .btn-ghost{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+  .hero .btn-ghost:hover{background:rgba(255,255,255,.24);border-color:#fff;}
   .hero-actions{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap;}
   .btn-primary{
     background:var(--slate);color:#fff;padding:15px 30px;border-radius:100px;font-weight:700;font-size:calc(15px * var(--fs,1));border:none;
@@ -201,7 +215,8 @@
   .btn-ghost:hover{border-color:var(--cyan);background:var(--cyan-pale);}
 
   .hero-panel{
-    background:var(--panel-dark);border-radius:var(--radius-lg);padding:34px 30px;position:relative;overflow:hidden;
+    background:rgba(40,52,62,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-radius:var(--radius-lg);padding:34px 30px;position:relative;overflow:hidden;
     box-shadow:var(--shadow);
   }
   .hero-panel::after{
@@ -214,6 +229,12 @@
   .stat-item{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:rgba(255,255,255,.06);border-radius:var(--radius-md);border:1px solid rgba(255,255,255,.09);}
   .stat-item .num{color:#fff;font-family:'IBM Plex Mono';font-weight:600;font-size:calc(22px * var(--fs,1));}
   .stat-item .lbl{color:#C6D2D9;font-size:calc(13px * var(--fs,1));font-weight:500;}
+
+  .stat-item{gap:14px;}
+  .stat-item .stat-ico{flex:none;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(127,214,247,.16);color:#7FD6F7;}
+  .stat-item .stat-ico svg{width:22px;height:22px;}
+  .stat-item .lbl{flex:1;}
+  .stat-item .num{font-variant-numeric:tabular-nums;min-width:3ch;text-align:left;}
 
   /* ===== section shell ===== */
   .section{padding:70px 0;}
@@ -1145,7 +1166,13 @@
 
   /* ===== responsive ===== */
   @media (max-width:940px){
-    .hero-grid{grid-template-columns:1fr;}
+    /* موبايل/تابلت: الصورة كبانر كامل فوق (القلعة ظاهرة) والنص تحتها على خلفية داكنة */
+    .hero{--hero-img-h:clamp(270px,82vw,460px);display:block;min-height:0;background:#1f2a33;padding:calc(var(--hero-img-h) - 8px) 0 56px;}
+    .hero-grid{grid-template-columns:1fr;gap:30px;}
+    .hero-bg{bottom:auto;height:var(--hero-img-h);-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);}
+    .hero-bg img{object-position:86% 70%;}
+    .hero-bg::after,html[data-theme="dark"] .hero-bg::after{background:linear-gradient(to bottom,rgba(20,30,38,.18) 0%,rgba(20,30,38,0) 50%);}
+    .hero .eyebrow{background:rgba(31,42,51,.55);}
     .about-grid{grid-template-columns:1fr;}
     .subject-grid{grid-template-columns:repeat(2,1fr);}
     .login-grid{max-width:480px;}
@@ -1944,14 +1971,10 @@
 <section class="view" id="view-home">
 
   <div class="hero">
-    <div class="hero-arch" aria-hidden="true">
-      <svg width="900" height="380" viewBox="0 0 900 380" style="opacity:.16">
-        <path d="M60 40 C 60 200, 160 320, 300 300 C 380 288, 380 210, 450 210 C 520 210, 520 288, 600 300 C 740 320, 840 200, 840 40"
-              fill="none" stroke="#12A2DB" stroke-width="2.5"/>
-        <g fill="none" stroke="#3F4B56" stroke-width="1.6" opacity=".6">
-          <path d="M150 70 v40 M190 60 v50 M230 54 v56 M270 50 v60 M310 48 v62 M350 47 v63 M390 46 v64 M430 46 v64 M470 46 v64 M510 46 v64 M550 47 v63 M590 48 v62 M630 50 v60 M670 54 v56 M710 60 v50 M750 70 v40"/>
-        </g>
-      </svg>
+    <div class="hero-bg" aria-hidden="true">
+      <img src="https://abdfawwbztgrlmkdlsgz.supabase.co/storage/v1/object/public/site-assets/hero-bg.jpg"
+           srcset="https://abdfawwbztgrlmkdlsgz.supabase.co/storage/v1/object/public/site-assets/hero-bg-800.jpg 800w, https://abdfawwbztgrlmkdlsgz.supabase.co/storage/v1/object/public/site-assets/hero-bg-1280.jpg 1280w, https://abdfawwbztgrlmkdlsgz.supabase.co/storage/v1/object/public/site-assets/hero-bg.jpg 1942w"
+           sizes="100vw" width="1942" height="809" alt="" fetchpriority="high" decoding="async">
     </div>
 
     <div class="wrap hero-grid">
@@ -1971,9 +1994,9 @@
         <div class="hero-panel-inner">
           <b data-ekey="hero.panel.title">بنك الأسئلة بالأرقام</b>
           <div class="stat-row">
-            <div class="stat-item"><span class="lbl" data-ekey="hero.stat.questions.label">سؤال</span><span class="num" id="statQuestions">…</span></div>
-            <div class="stat-item"><span class="lbl" data-ekey="hero.stat.subjects.label">مادة دراسية</span><span class="num" id="statSubjects">…</span></div>
-            <div class="stat-item"><span class="lbl" data-ekey="hero.stat.batches.label">عدد الدفعات</span><span class="num" id="statBatches">…</span></div>
+            <div class="stat-item"><span class="stat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9"/><path d="M12 17.2h.01"/></svg></span><span class="lbl" data-ekey="hero.stat.questions.label">سؤال</span><span class="num" id="statQuestions">…</span></div>
+            <div class="stat-item"><span class="stat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg></span><span class="lbl" data-ekey="hero.stat.subjects.label">مادة دراسية</span><span class="num" id="statSubjects">…</span></div>
+            <div class="stat-item"><span class="stat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.9a3.2 3.2 0 0 1 0 6.2M18 14.3c1.8.8 3 2.6 3 4.7"/></svg></span><span class="lbl" data-ekey="hero.stat.batches.label">عدد الدفعات</span><span class="num" id="statBatches">…</span></div>
           </div>
         </div>
       </div>
@@ -6494,9 +6517,30 @@
     if(!elQ && !elS && !elB) return;
     const subjectsCount = SUBJECTS.length;
     const batchesCount = BATCHES.length;
-    if(elQ) elQ.textContent = toArabicDigits(QUESTIONS.length);
-    if(elS) elS.textContent = toArabicDigits(subjectsCount);
-    if(elB) elB.textContent = toArabicDigits(batchesCount);
+    countUp(elQ, QUESTIONS.length);
+    countUp(elS, subjectsCount);
+    countUp(elB, batchesCount);
+  }
+
+  /* عدّاد تصاعدي للأرقام (بيتجاهل الحركة لو المستخدم مفعّل تقليل الحركة) */
+  function countUp(el, target){
+    if(!el) return;
+    target = Number(target) || 0;
+    const from = Number(el.dataset.val || 0);
+    if(el.dataset.val !== undefined && from === target) return;
+    el.dataset.val = target;
+    if(el._raf) cancelAnimationFrame(el._raf);
+    if(from === target || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      el.textContent = toArabicDigits(target); return;
+    }
+    const dur = 1400, t0 = performance.now();
+    const step = now => {
+      const p = Math.min((now - t0) / dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = toArabicDigits(Math.round(from + (target - from) * eased));
+      if(p < 1) el._raf = requestAnimationFrame(step);
+    };
+    el._raf = requestAnimationFrame(step);
   }
 
   async function loadQuestions(){
