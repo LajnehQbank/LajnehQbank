@@ -319,6 +319,40 @@
 
   .about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start;}
   .about-single{max-width:760px;margin:0 auto;}
+
+  /* ===== about v2: بيان افتتاحي كبير + لوحتان بشكلين مختلفين (رسالة / رؤية) ===== */
+  .about-v2{max-width:1020px;margin:0 auto;}
+  .av2-head{display:flex;align-items:center;gap:18px;margin-bottom:34px;}
+  .av2-head::after{content:'';flex:1;height:2px;border-radius:2px;background:linear-gradient(to left,var(--cyan),transparent);opacity:.55;}
+  .about-kicker.av2-title{text-align:start;margin:0;font-size:calc(34px * var(--fs,1));line-height:1.2;}
+  .av2-intro{position:relative;padding-inline-start:26px;max-width:880px;}
+  .av2-intro::before{content:'';position:absolute;inset-block:6px;inset-inline-start:0;width:5px;border-radius:5px;background:var(--cyan);}
+  .av2-intro h4{font-size:calc(17px * var(--fs,1));font-weight:800;color:var(--cyan-deep);margin-bottom:10px;}
+  .av2-intro p{font-family:'Tajawal',sans-serif;font-size:calc(27px * var(--fs,1));font-weight:700;line-height:1.75;color:var(--ink);}
+  .av2-pair{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:46px;align-items:start;}
+  .av2-panel{position:relative;overflow:hidden;border-radius:var(--radius-lg);padding:34px 32px 36px;min-height:230px;}
+  .av2-panel h4{position:relative;font-family:'Tajawal',sans-serif;font-size:calc(30px * var(--fs,1));font-weight:900;line-height:1.3;letter-spacing:normal;margin-bottom:16px;}
+  .av2-panel p{position:relative;font-family:'IBM Plex Sans Arabic','Tajawal',sans-serif;font-size:calc(17px * var(--fs,1));font-weight:500;line-height:2.05;letter-spacing:normal;text-wrap:pretty;}
+  .av2-mark{position:absolute;inset-inline-end:-26px;bottom:-34px;width:190px;height:190px;opacity:.14;transform:rotate(-10deg);transition:transform .6s cubic-bezier(.16,.8,.3,1);pointer-events:none;}
+  .av2-panel:hover .av2-mark{transform:rotate(0deg) scale(1.06);}
+  .av2-mission{background:var(--panel-dark);color:#fff;}
+  .av2-mission h4{color:#fff;}
+  .av2-mission p{color:rgba(255,255,255,.92);}
+  .av2-mission .av2-mark{color:#fff;opacity:.12;}
+  .av2-vision{background:var(--cyan-pale);border:1.6px solid var(--cyan);margin-top:36px;}
+  .av2-vision h4{color:var(--cyan-deep);}
+  .av2-vision p{color:var(--slate);}
+  .av2-vision .av2-mark{color:var(--cyan);opacity:.22;}
+  @media (max-width:760px){
+    .about-kicker.av2-title{font-size:calc(28px * var(--fs,1));}
+    .av2-intro p{font-size:calc(21px * var(--fs,1));}
+    .av2-pair{grid-template-columns:1fr;gap:16px;margin-top:32px;}
+    .av2-vision{margin-top:0;}
+    .av2-panel{padding:26px 22px 28px;min-height:0;}
+    .av2-panel h4{font-size:calc(26px * var(--fs,1));margin-bottom:12px;}
+    .av2-panel p{font-size:calc(16px * var(--fs,1));line-height:2;}
+  }
+  @media (prefers-reduced-motion:reduce){.av2-mark{transition:none;}}
   .about-copy p + p{margin-top:14px;}
   .about-list{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;}
   .about-list li{display:flex;gap:10px;font-size:calc(14.5px * var(--fs,1));color:var(--slate);font-weight:600;align-items:flex-start;}
@@ -556,6 +590,21 @@
     .app-promo-grid{grid-template-columns:1fr;gap:30px;}
     .app-promo-visual{order:-1;}
   }
+
+  /* ===== توحيد الأقسام السفلية مع تصميم "من نحن" (نفس العرض، نفس لوحة الرسالة، نفس العلامة المائية) ===== */
+  .wrap.col-v2{max-width:1020px;}
+  .col-v2 .app-promo,.col-v2 .cta-banner{background:var(--panel-dark);}
+  .col-v2 .app-promo::before,.col-v2 .cta-banner::before{
+    content:"";position:absolute;inset:auto;bottom:-34px;inset-inline-end:-26px;width:220px;height:220px;border-radius:0;
+    background:no-repeat center/contain;opacity:.12;transform:rotate(-10deg);pointer-events:none;
+  }
+  .col-v2 .app-promo::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2' width='10' height='20' rx='2.5'/%3E%3Cpath d='M11 18.5h2'/%3E%3C/svg%3E");inset-inline-end:auto;inset-inline-start:-30px;}
+  .col-v2 .cta-banner::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E");}
+  .col-v2 .app-promo h3,.col-v2 .cta-banner h3{font-size:calc(26px * var(--fs,1));}
+  .col-v2 .app-promo .eyebrow .dot{background:#7FD6F7;}
+  .col-v2 .app-features li svg{color:#7FD6F7;}
+  .about-v2 .about-gallery{max-width:none;margin-top:46px;aspect-ratio:21/9;}
+  @media (max-width:760px){.about-v2 .about-gallery{margin-top:32px;aspect-ratio:16/10;}}
 
   /* footer */
   footer{border-top:1px solid var(--line);padding:36px 0;margin-top:20px;}
@@ -2019,39 +2068,36 @@
   </div>
 
   <div class="section">
-    <div class="wrap about-single">
+    <div class="wrap about-v2">
       <div>
-        <span class="section-head kicker about-kicker reveal" data-ekey="about.kicker">من نحن</span>
-        <div class="about-cards">
-          <div class="about-card reveal" style="transition-delay:.05s">
-            <span class="a-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 13l9 5 9-5"/></svg></span>
-            <div>
-              <h4 data-ekey="about.card1.title">لجنة طب الأسنان</h4>
-              <p data-ekey="about.card1.text">
-                همة طلابية مستقلة، انطلقت رغبة في تقديم يد العون لطلاب طب الأسنان، ولإنشاء شباب واع مؤثر يخدم بيئته
-                ومجتمعه، مهتم لقضايا أمته.
-              </p>
-            </div>
+        <div class="av2-head">
+          <span class="section-head kicker about-kicker av2-title reveal" data-ekey="about.kicker">من نحن</span>
+        </div>
+
+        <div class="av2-intro reveal" style="transition-delay:.05s">
+          <h4 data-ekey="about.card1.title">لجنة طب الأسنان</h4>
+          <p data-ekey="about.card1.text">
+            همة طلابية مستقلة، انطلقت رغبة في تقديم يد العون لطلاب طب الأسنان، ولإنشاء شباب واع مؤثر يخدم بيئته
+            ومجتمعه، مهتم لقضايا أمته.
+          </p>
+        </div>
+
+        <div class="av2-pair">
+          <div class="av2-panel av2-mission reveal" style="transition-delay:.12s">
+            <svg class="av2-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg>
+            <h4 data-ekey="about.card2.title">رسالتنا</h4>
+            <p data-ekey="about.card2.text">
+              تعزيز روح التعاون ونفع الآخرين، لإمداد المجتمع بأفراد واعيين يحملون همّ الأمة ومنتمين لوطنهم
+              ويستطيعون إحداث التغيير في مجتمعهم.
+            </p>
           </div>
-          <div class="about-card reveal" style="transition-delay:.15s">
-            <span class="a-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg></span>
-            <div>
-              <h4 data-ekey="about.card2.title">رسالتنا</h4>
-              <p data-ekey="about.card2.text">
-                تعزيز روح التعاون ونفع الآخرين، لإمداد المجتمع بأفراد واعيين يحملون همّ الأمة ومنتمين لوطنهم
-                ويستطيعون إحداث التغيير في مجتمعهم.
-              </p>
-            </div>
-          </div>
-          <div class="about-card reveal" style="transition-delay:.25s">
-            <span class="a-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/></svg></span>
-            <div>
-              <h4 data-ekey="about.card3.title">رؤيتنا</h4>
-              <p data-ekey="about.card3.text">
-                تنمية المحتوى الأكاديمي والثقافي والترفيهي في كلية طب الأسنان، ومعاونة الطالب بكل ما يحتاجه أكاديمياً
-                ومجتمعياً، ومنحه المهارات المختلفة.
-              </p>
-            </div>
+          <div class="av2-panel av2-vision reveal" style="transition-delay:.22s">
+            <svg class="av2-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/></svg>
+            <h4 data-ekey="about.card3.title">رؤيتنا</h4>
+            <p data-ekey="about.card3.text">
+              تنمية المحتوى الأكاديمي والثقافي والترفيهي في كلية طب الأسنان، ومعاونة الطالب بكل ما يحتاجه أكاديمياً
+              ومجتمعياً، ومنحه المهارات المختلفة.
+            </p>
           </div>
         </div>
 
@@ -2063,7 +2109,7 @@
     </div>
   </div>
 
-  <div class="wrap" style="padding-bottom:36px">
+  <div class="wrap col-v2" style="padding-bottom:22px">
     <div class="app-promo reveal-scale" id="appSection">
       <div class="app-promo-grid">
         <div>
@@ -2098,7 +2144,7 @@
     </div>
   </div>
 
-  <div class="wrap" style="padding-bottom:76px">
+  <div class="wrap col-v2" style="padding-bottom:76px">
     <div class="cta-banner reveal-scale" id="contributeBanner">
       <div>
         <h3 data-ekey="cta.title">متذكر سؤال اجاك بالإمتحان؟ شاركنا إياه</h3>
@@ -3452,9 +3498,11 @@
     document.getElementById('studentPhone').value = meta.phone || '';
 
     const batchSel = document.getElementById('studentBatch');
-    batchSel.innerHTML = BATCHES.map(b =>
-      `<option value="${b}" ${canonBatch(studentRawBatch())===b ? 'selected' : ''}>${b}</option>`
-    ).join('');
+    const knownBatch = canonBatch(studentRawBatch());
+    batchSel.innerHTML = (BATCHES.includes(knownBatch) ? '' : '<option value="" selected disabled>اختر دفعتك</option>') +
+      BATCHES.map(b =>
+        `<option value="${b}" ${knownBatch===b ? 'selected' : ''}>${b}</option>`
+      ).join('');
 
     document.getElementById('studentFontSize').value = meta.font_size || 'medium';
     document.getElementById('studentAvatarPreview').src = meta.avatar_url || DEFAULT_AVATAR_SVG;
@@ -3798,6 +3846,7 @@
     const fontSize = document.getElementById('studentFontSize').value;
 
     if(!name){ showStudentMsg('الرجاء إدخال الاسم الكامل.', true); return; }
+    if(!batch){ showStudentMsg('الرجاء اختيار دفعتك.', true); return; }
     if(normalizePhone(phone).length < 7){ showStudentMsg('الرجاء إدخال رقم هاتف صحيح.', true); return; }
 
     let avatarUrl = (currentSession.user.user_metadata||{}).avatar_url || null;
@@ -5018,7 +5067,7 @@
       input.value = '';
       await loadBatches();
       renderAdminBatches();
-      fillSelect(document.getElementById('signupBatch'), BATCHES);
+      fillSelect(document.getElementById('signupBatch'), BATCHES, 'اختر دفعتك');
       renderHomeStats();
     }catch(err){
       console.error('تعذّر إضافة الدفعة:', err);
@@ -5070,7 +5119,7 @@
       await loadQuestions();
       await loadAdminStudents();
       renderAdminBatches();
-      fillSelect(document.getElementById('signupBatch'), BATCHES);
+      fillSelect(document.getElementById('signupBatch'), BATCHES, 'اختر دفعتك');
       renderHomeStats();
       if(warn) alert(warn.trim());
     }catch(err){
@@ -5088,7 +5137,7 @@
       if(error) throw error;
       await loadBatches();
       renderAdminBatches();
-      fillSelect(document.getElementById('signupBatch'), BATCHES);
+      fillSelect(document.getElementById('signupBatch'), BATCHES, 'اختر دفعتك');
       renderHomeStats();
     }catch(err){
       console.error('تعذّر حذف الدفعات:', err);
@@ -6954,7 +7003,7 @@
     const modeLabel = (MODES.find(x=>x.k===state.mode)||{}).label || '—';
     const n = state.session ? state.session.questions.length : state.count;
     return `
-      <span class="s-pill">الدفعة: <b>${state.batch}</b></span>
+      ${state.batch && state.batch !== 'غير محدد' ? `<span class="s-pill">الدفعة: <b>${escapeHtml(state.batch)}</b></span>` : ''}
       <span class="s-pill">المحاضرات: <b>${state.lectures.length}</b></span>
       <span class="s-pill">عدد الأسئلة: <b>${n}</b></span>`;
   }
@@ -7353,7 +7402,7 @@
     return profileBatch || (meta && meta.batch) || null;
   }
   function getStudentBatch(){
-    return canonBatch(studentRawBatch()) || BATCHES[0];
+    return canonBatch(studentRawBatch()) || 'غير محدد';
   }
 
   function renderBatchStage(){
@@ -8739,7 +8788,7 @@
   }
 
   async function initApp(){
-    fillSelect(document.getElementById('signupBatch'), BATCHES);
+    fillSelect(document.getElementById('signupBatch'), BATCHES, 'اختر دفعتك');
     try{
       await refreshSession();
       __lastAuthUid = currentSession && currentSession.user ? currentSession.user.id : null;
@@ -8756,7 +8805,7 @@
       console.error('حدث خطأ أثناء تهيئة الاتصال بقاعدة البيانات، سيتم عرض الموقع بدون بيانات مؤقتاً:', err);
       __resolveSessionReady();
     }
-    fillSelect(document.getElementById('signupBatch'), BATCHES);
+    fillSelect(document.getElementById('signupBatch'), BATCHES, 'اختر دفعتك');
     renderHomeStats();
     buildPool();
     renderBank();
