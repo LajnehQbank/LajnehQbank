@@ -2499,6 +2499,7 @@
           </select>
           <input type="search" id="adminSearch" placeholder="🔍 بحث في نص السؤال…" oninput="renderAdminTable()">
           <span class="admin-count" id="adminCount"></span>
+          <button type="button" class="btn-icon-sm" id="adminCopySubjectLinkBtn" onclick="copySubjectLinkFromFilter(this)">🔗 نسخ رابط المادة</button>
           <button type="button" class="btn-icon-sm" id="adminDownloadPdfBtn" onclick="downloadSubjectQuestionsPdf()">⬇️ تحميل PDF للمادة</button>
         </div>
       </div>
@@ -3949,6 +3950,7 @@
     if((targetView==='student' || targetView==='student-settings') && !currentSession) targetView = 'login';
     if((targetView==='student' || targetView==='student-settings') && (isAdmin || isModerator)) targetView = 'admin';
     if(targetView==='admin' && !currentSession) targetView = 'login';
+    if(targetView==='bank' && !currentSession && pendingSubjectLink) targetView = 'login';
     if(targetView==='admin' && currentSession && !(isAdmin || isModerator)) targetView = 'home';
 
     // شاشة التحميل تظهر فقط عند الدخول الأولي للموقع (opts.showLoader=true صراحةً)
@@ -3980,6 +3982,7 @@
       }
     }
     if(view==='ARCHIVE' && targetView==='home') scrollToContributeForm();
+    if(targetView==='bank' && currentSession && pendingSubjectLink) whenAppReady(consumePendingSubject);
 
     if(showLoader){
       whenPageReady(hidePageLoader);
@@ -4036,10 +4039,77 @@
       setTimeout(()=>{ span.textContent = original; btn.classList.remove('copied'); }, 1800);
     }
   }
+  /* ---------- روابط المواد المباشرة (?subject=اسم المادة) ----------
+     المشرف/الأدمن ينسخ رابط مادة معيّنة، والطالب لما يفتحه: لو مش مسجّل دخول يروح لصفحة
+     تسجيل الدخول، وأول ما يدخل (أو يسجّل حساب جديد) يتحوّل مباشرة لصفحة إعداد المادة. */
+  const SUBJECT_LINK_KEY = 'pendingSubjectLink';
+  let pendingSubjectLink = null;
+  (function readSubjectParam(){
+    try{
+      const p = new URLSearchParams(location.search).get('subject');
+      if(p && p.trim()){
+        pendingSubjectLink = p.trim();
+        try{ sessionStorage.setItem(SUBJECT_LINK_KEY, pendingSubjectLink); }catch(e){}
+        return;
+      }
+    }catch(e){}
+    try{ const saved = sessionStorage.getItem(SUBJECT_LINK_KEY); if(saved) pendingSubjectLink = saved; }catch(e){}
+  })();
+  function clearPendingSubject(){
+    pendingSubjectLink = null;
+    try{ sessionStorage.removeItem(SUBJECT_LINK_KEY); }catch(e){}
+    try{
+      const u = new URL(location.href);
+      if(u.searchParams.has('subject')){
+        u.searchParams.delete('subject');
+        history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+      }
+    }catch(e){}
+  }
+  function buildSubjectLink(name){
+    return location.href.split(/[?#]/)[0] + '?subject=' + encodeURIComponent(name);
+  }
+  async function copySubjectLink(name, btn){
+    if(!name) return;
+    const url = buildSubjectLink(name);
+    const original = btn ? btn.textContent : '';
+    try{
+      await navigator.clipboard.writeText(url);
+    }catch(err){
+      window.prompt('انسخ الرابط التالي يدوياً:', url);
+      return;
+    }
+    if(btn){
+      btn.textContent = 'تم النسخ ✓';
+      setTimeout(()=>{ btn.textContent = original; }, 1800);
+    }
+  }
+  function copySubjectLinkFromFilter(btn){
+    const sel = document.getElementById('adminFilterSubject');
+    const name = sel ? sel.value : '';
+    if(!name){
+      const original = btn.textContent;
+      btn.textContent = 'اختر المادة أولاً من القائمة';
+      setTimeout(()=>{ btn.textContent = original; }, 1800);
+      return;
+    }
+    copySubjectLink(name, btn);
+  }
+  /* يُستدعى بعد تسجيل الدخول (أو لو كان الطالب مسجّل أصلاً): يفتح المادة المطلوبة من الرابط */
+  function consumePendingSubject(){
+    if(!pendingSubjectLink || !currentSession) return;
+    const wanted = pendingSubjectLink.trim().toLowerCase();
+    const name = SUBJECTS.find(s => s === pendingSubjectLink) || SUBJECTS.find(s => String(s).trim().toLowerCase() === wanted);
+    clearPendingSubject();
+    if(!name) return; // المادة غير موجودة (حُذفت أو غُيّر اسمها) — نكتفي بعرض قائمة المواد
+    state.batch = getStudentBatch();
+    selectSubject(name);
+  }
   window.addEventListener('DOMContentLoaded', ()=>{
     showPageLoader();
     const initial = (location.hash||'#home').replace('#','');
-    const target = ['home','bank','login','student','student-settings','admin','ARCHIVE'].includes(initial) ? initial : 'home';
+    let target = ['home','bank','login','student','student-settings','admin','ARCHIVE'].includes(initial) ? initial : 'home';
+    if(pendingSubjectLink && !['login','admin'].includes(target)) target = 'bank';
     if(['bank','student','student-settings','admin'].includes(target)){
       sessionReady.then(()=> go(target, {showLoader:true}));
     }else{
@@ -4364,6 +4434,7 @@
           ${s.year ? `<span class="pill-tiny">${s.year}</span>` : ''}
         </div>
         <div style="display:flex;gap:8px;">
+          <button class="btn-icon-sm" data-subject="${escapeHtml(s.name)}" onclick="copySubjectLink(this.dataset.subject, this)">🔗 نسخ الرابط</button>
           <button class="btn-icon-sm" onclick="editSubject(${s.id})">✏️ تعديل</button>
           <button class="btn-icon-sm danger" onclick="deleteSubject(${s.id})">حذف</button>
         </div>
