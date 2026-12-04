@@ -631,6 +631,47 @@
   .report-chip.repeat{background:var(--coral);color:#fff;}
   .submission-card.resolved{opacity:.62;}
 
+  /* ===== صفحة تواصل معنا (ناعمة وفاتحة) ===== */
+  #view-contact .av2-intro::before{width:3px;opacity:.5;}
+  #view-contact .av2-intro p{font-family:'IBM Plex Sans Arabic','Tajawal',sans-serif;font-size:calc(19px * var(--fs,1));font-weight:500;line-height:1.95;color:var(--slate);}
+  .contact-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:24px;margin-top:38px;align-items:start;}
+  .contact-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:30px 30px 32px;}
+  .contact-card h4{font-family:'Tajawal',sans-serif;font-size:calc(21px * var(--fs,1));font-weight:800;color:var(--ink);margin-bottom:6px;}
+  .contact-card .cc-sub{font-size:calc(14px * var(--fs,1));line-height:1.8;color:var(--slate-soft);margin-bottom:22px;}
+  .contact-formbox form{position:relative;}
+  .contact-formbox .field{margin-bottom:16px;}
+  .contact-formbox .field label{font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--slate);margin-bottom:7px;}
+  .contact-formbox .field label .opt{font-weight:500;color:var(--slate-soft);}
+  .contact-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .contact-formbox .field input,.contact-formbox .field select,.contact-formbox .field textarea{
+    width:100%;background:var(--paper);border:1.4px solid transparent;border-radius:12px;padding:12px 14px;
+    font-family:inherit;font-size:calc(14.5px * var(--fs,1));color:var(--ink);transition:border-color .18s,background-color .18s,box-shadow .18s;
+  }
+  .contact-formbox .field input,.contact-formbox .field select{height:48px;}
+  .contact-formbox .field textarea{min-height:140px;resize:vertical;line-height:1.85;}
+  .contact-formbox .field input:focus,.contact-formbox .field select:focus,.contact-formbox .field textarea:focus{
+    outline:none;background:var(--card);border-color:var(--cyan);box-shadow:0 0 0 4px var(--cyan-pale);
+  }
+  .contact-formbox .btn-primary{background:var(--cyan-deep);width:100%;justify-content:center;margin-top:4px;}
+  .contact-formbox .btn-primary:hover{background:var(--ink);}
+  .contact-formbox .btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+  .contact-msg{margin:2px 0 14px;padding:11px 14px;border-radius:12px;font-size:calc(13.5px * var(--fs,1));font-weight:700;line-height:1.7;}
+  .contact-msg.error{background:color-mix(in srgb,var(--coral) 12%,var(--card));color:var(--coral);}
+  .contact-msg.success{background:color-mix(in srgb,var(--green) 13%,var(--card));color:var(--green);}
+  .contact-links{display:flex;flex-direction:column;gap:10px;}
+  .contact-link{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--paper);border:1.4px solid transparent;color:var(--ink);transition:border-color .18s,background-color .18s;}
+  .contact-link:hover{border-color:var(--cyan);background:var(--cyan-pale);}
+  .contact-link .cl-ico{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--cyan-pale);color:var(--cyan-deep);display:flex;align-items:center;justify-content:center;}
+  .contact-link:hover .cl-ico{background:var(--card);}
+  .contact-link .cl-ico svg{width:20px;height:20px;fill:currentColor;}
+  .contact-link .cl-text b{display:block;font-size:calc(15px * var(--fs,1));font-weight:800;}
+  .contact-link .cl-text small{display:block;font-size:calc(12.5px * var(--fs,1));color:var(--slate-soft);margin-top:2px;}
+  @media (max-width:860px){
+    .contact-grid{grid-template-columns:1fr;gap:18px;margin-top:28px;}
+    .contact-card{padding:24px 20px 26px;}
+    .contact-row{grid-template-columns:1fr;gap:0;}
+  }
+
   /* footer */
   footer{border-top:1px solid var(--line);padding:36px 0;margin-top:20px;}
   .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
@@ -2045,6 +2086,7 @@
       <a href="#home" class="nav-link" data-view="home" onclick="go('home')" data-ekey="nav.home">الرئيسية</a>
       <a href="#bank" class="nav-link" data-view="bank" onclick="go('bank')" data-ekey="nav.bank">بنك الأسئلة</a>
       <a href="#app" class="nav-link" onclick="scrollToAppSection(); return false;" data-ekey="nav.app">التطبيق</a>
+      <a href="#contact" class="nav-link" data-view="contact" onclick="go('contact')" data-ekey="nav.contact">تواصل معنا</a>
       <a href="#student" class="nav-link" id="studentNavLink" data-view="student" onclick="go('student')" hidden data-ekey="nav.student">مساحة الطالب</a>
       <a href="#admin" class="nav-link" id="adminNavLink" data-view="admin" onclick="go('admin')" hidden data-ekey="nav.admin">لوحة التحكم</a>
       <a href="#login" class="nav-link" id="authNavLink" data-view="login" onclick="handleAuthNavClick(event)">تسجيل الدخول</a>
@@ -2328,6 +2370,67 @@
 </section>
 
 <!-- ===================== LOGIN VIEW ===================== -->
+<!-- ===================== CONTACT VIEW ===================== -->
+<section class="view" id="view-contact">
+  <div class="section">
+    <div class="wrap about-v2">
+      <div>
+        <div class="av2-head">
+          <span class="about-kicker av2-title" data-ekey="contact.title">تواصل معنا</span>
+        </div>
+        <div class="av2-intro">
+          <p data-ekey="contact.lead">عندك اقتراح، لاحظت مشكلة بالموقع، أو بدك تشارك اللجنة بشي؟ اكتب لنا وبنقرأ رسالتك.</p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-card contact-formbox">
+            <h4>اترك لنا رسالة</h4>
+            <p class="cc-sub">نقرأ كل الرسائل، وبنرد عليك إذا تركت وسيلة تواصل.</p>
+            <form id="contactForm" onsubmit="handleContactSubmit(event)" novalidate>
+              <div class="contact-row">
+                <div class="field">
+                  <label for="contactName">الاسم <span class="opt">(اختياري)</span></label>
+                  <input id="contactName" type="text" maxlength="80" autocomplete="name">
+                </div>
+                <div class="field">
+                  <label for="contactReach">طريقة الرد عليك <span class="opt">(اختياري)</span></label>
+                  <input id="contactReach" type="text" maxlength="120" placeholder="بريد إلكتروني أو معرّف تيليجرام">
+                </div>
+              </div>
+              <div class="field">
+                <label for="contactTopic">موضوع الرسالة</label>
+                <select id="contactTopic"></select>
+              </div>
+              <div class="field">
+                <label for="contactMessage">رسالتك</label>
+                <textarea id="contactMessage" maxlength="2000" rows="5" required></textarea>
+              </div>
+              <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
+              <p class="contact-msg" id="contactMsg" hidden></p>
+              <button type="submit" class="btn-primary" id="contactSubmitBtn">إرسال الرسالة</button>
+            </form>
+          </div>
+
+          <aside class="contact-card contact-channels">
+            <h4>قنوات اللجنة</h4>
+            <p class="cc-sub">للأخبار والتحديثات والتواصل السريع.</p>
+            <div class="contact-links">
+              <a class="contact-link" href="https://t.me/Alasnanlagneh" target="_blank" rel="noopener">
+                <span class="cl-ico"><svg viewBox="0 0 24 24"><path d="M9.999 15.617l-.396 5.573c.567 0 .812-.244 1.108-.537l2.66-2.544 5.513 4.03c1.01.556 1.73.264 1.987-.933l3.6-16.88.001-.001c.309-1.44-.522-2.003-1.505-1.64L1.11 9.77c-1.41.55-1.39 1.335-.24 1.692l5.443 1.698L18.85 5.36c.577-.375 1.104-.168.671.207z"/></svg></span>
+                <span class="cl-text"><b>تيليجرام</b><small>قناة اللجنة</small></span>
+              </a>
+              <a class="contact-link" href="https://www.facebook.com/profile.php?id=61566457650681" target="_blank" rel="noopener">
+                <span class="cl-ico"><svg viewBox="0 0 24 24"><path d="M13.5 21v-8.1h2.72l.41-3.16h-3.13V7.73c0-.916.254-1.54 1.567-1.54h1.674V3.36C15.99 3.24 15.16 3.17 14.32 3.17c-2.5 0-4.21 1.526-4.21 4.328v2.42H7.38v3.16h2.73V21h3.39z"/></svg></span>
+                <span class="cl-text"><b>فيسبوك</b><small>صفحة اللجنة</small></span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="view" id="view-login">
   <div class="wrap">
     <div class="login-shell">
@@ -2573,6 +2676,7 @@
         <button type="button" class="admin-subtab active" id="adminTabBtnQuestions" onclick="showAdminTab('questions')"><span class="ti">📋</span><span class="tl">الأسئلة</span></button>
         <button type="button" class="admin-subtab" id="adminTabBtnSubmissions" onclick="showAdminTab('submissions')"><span class="ti">📥</span><span class="tl">أسئلة الطلاب</span><span class="tab-badge" id="submissionsBadge" hidden>0</span></button>
         <button type="button" class="admin-subtab" id="adminTabBtnReports" onclick="showAdminTab('reports')"><span class="ti">🚩</span><span class="tl">بلاغات الأسئلة</span><span class="tab-badge" id="reportsBadge" hidden>0</span></button>
+        <button type="button" class="admin-subtab" id="adminTabBtnMessages" onclick="showAdminTab('messages')"><span class="ti">📩</span><span class="tl">رسائل التواصل</span><span class="tab-badge" id="messagesBadge" hidden>0</span></button>
         <button type="button" class="admin-subtab" id="adminTabBtnSubjects" onclick="showAdminTab('subjects')"><span class="ti">🧪</span><span class="tl">المواد الدراسية</span></button>
         <button type="button" class="admin-subtab" id="adminTabBtnLectures" onclick="showAdminTab('lectures')"><span class="ti">🎓</span><span class="tl">المحاضرات</span></button>
       </div>
@@ -2651,6 +2755,15 @@
       </div>
       <label class="reports-toggle"><input type="checkbox" id="reportsShowResolved" onchange="renderAdminReportsList()"> إظهار البلاغات المحلولة</label>
       <div id="reportsList"></div>
+    </div>
+
+    <!-- ---- Panel: Contact messages (رسائل التواصل) ---- -->
+    <div class="admin-panel" id="adminPanelMessages">
+      <div class="panel-head">
+        <div class="panel-head-text"><h3>رسائل التواصل</h3><p>الرسائل اللي بيبعثها الزوار والطلاب من صفحة "تواصل معنا". علّم الرسالة كمقروءة بعد ما تتعامل معها.</p></div>
+      </div>
+      <label class="reports-toggle"><input type="checkbox" id="messagesShowRead" onchange="renderAdminMessagesList()"> إظهار الرسائل المقروءة</label>
+      <div id="messagesList"></div>
     </div>
 
     <!-- ---- Panel: Subjects (المواد) ---- -->
@@ -4116,6 +4229,7 @@
     if(targetView==='student-settings') renderStudentSettings();
     if(targetView==='admin') renderAdminPage();
     if(targetView==='home') initRevealObserver();
+    if(targetView==='contact') prefillContactForm();
     if(targetView==='bank' && __appReady){
       const uidNow = currentSession ? currentSession.user.id : null;
       if(__questionsLoadedFor !== uidNow){
@@ -4251,7 +4365,7 @@
   window.addEventListener('DOMContentLoaded', ()=>{
     showPageLoader();
     const initial = (location.hash||'#home').replace('#','');
-    let target = ['home','bank','login','student','student-settings','admin','ARCHIVE'].includes(initial) ? initial : 'home';
+    let target = ['home','bank','login','contact','student','student-settings','admin','ARCHIVE'].includes(initial) ? initial : 'home';
     if(pendingSubjectLink && !['login','admin'].includes(target)) target = 'bank';
     if(['bank','student','student-settings','admin'].includes(target)){
       sessionReady.then(()=> go(target, {showLoader:true}));
@@ -4263,7 +4377,7 @@
      المتصفح ما بيعيد تحميل الصفحة، بس بيغيّر الهاش فقط — لازم نتعامل معه يدوياً هون */
   window.addEventListener('hashchange', ()=>{
     const next = (location.hash||'#home').replace('#','');
-    go(['home','bank','login','student','student-settings','admin','ARCHIVE'].includes(next) ? next : 'home');
+    go(['home','bank','login','contact','student','student-settings','admin','ARCHIVE'].includes(next) ? next : 'home');
   });
 
   /* ---------- المظهر الليلي (Dark Mode) ---------- */
@@ -5508,6 +5622,9 @@
     "nav.student": "رابط: مساحة الطالب",
     "nav.admin": "رابط: لوحة التحكم",
     "nav.app": "رابط: تطبيق الأندرويد",
+    "nav.contact": "رابط: تواصل معنا",
+    "contact.title": "عنوان صفحة \"تواصل معنا\"",
+    "contact.lead": "الجملة الافتتاحية في صفحة \"تواصل معنا\"",
     "hero.eyebrow": "الشريط العلوي فوق العنوان الرئيسي",
     "hero.title.line1": "العنوان الرئيسي — السطر الأول",
     "hero.title.line2": "العنوان الرئيسي — السطر الثاني",
@@ -6512,7 +6629,7 @@
   async function showAdminTab(tab){
     if(isModerator && tab !== 'questions') return;
     if(tab === 'moderators' && !isAdmin) return;
-    ['questions','submissions','reports','subjects','batches','gallery','lectures','texts','analytics','moderators'].forEach(t=>{
+    ['questions','submissions','reports','messages','subjects','batches','gallery','lectures','texts','analytics','moderators'].forEach(t=>{
       document.getElementById('adminPanel' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t===tab);
       document.getElementById('adminTabBtn' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t===tab);
     });
@@ -6520,6 +6637,7 @@
     document.getElementById('adminImportQuestionsBtn').hidden = tab!=='questions';
     if(tab==='submissions') loadAdminSubmissions();
     if(tab==='reports') loadAdminReports();
+    if(tab==='messages') loadAdminMessages();
     if(tab==='subjects') renderAdminSubjects();
     if(tab==='batches') renderAdminBatches();
     if(tab==='gallery') renderAdminGallery();
@@ -7749,6 +7867,7 @@
     renderAdminTable();
     if(isAdmin) await loadAdminSubmissions();
     if(isAdmin) await loadAdminReports();
+    if(isAdmin) await loadAdminMessages();
   }
 
 
@@ -7937,6 +8056,127 @@
     }catch(err){
       console.error('تعذّر حذف البلاغ:', err);
       alert('تعذّر حذف البلاغ: ' + (err.message || 'خطأ غير معروف'));
+    }
+  }
+
+
+  /* ---------- صفحة تواصل معنا — جدول contact_messages ---------- */
+  const CONTACT_TOPICS = [
+    {k:'suggestion', label:'اقتراح أو فكرة'},
+    {k:'bug',        label:'مشكلة بالموقع أو التطبيق'},
+    {k:'question',   label:'استفسار'},
+    {k:'other',      label:'موضوع آخر'},
+  ];
+  function prefillContactForm(){
+    const topic = document.getElementById('contactTopic');
+    if(topic && !topic.options.length){
+      topic.innerHTML = CONTACT_TOPICS.map(t=>`<option value="${t.k}">${t.label}</option>`).join('');
+    }
+    const nameEl = document.getElementById('contactName');
+    const meta = currentSession && currentSession.user && currentSession.user.user_metadata;
+    if(nameEl && !nameEl.value && meta && meta.full_name) nameEl.value = meta.full_name;
+  }
+  async function handleContactSubmit(e){
+    e.preventDefault();
+    const msg = document.getElementById('contactMsg');
+    const btn = document.getElementById('contactSubmitBtn');
+    const showMsg = (t, kind)=>{ msg.textContent = t; msg.className = 'contact-msg ' + kind; msg.hidden = false; };
+    const text = document.getElementById('contactMessage').value.trim();
+    if(document.getElementById('contactWebsite').value) return; // فخ للروبوتات
+    if(text.length < 5){ showMsg('اكتب رسالتك أولاً (5 أحرف على الأقل).', 'error'); return; }
+    let last = 0;
+    try{ last = Number(sessionStorage.getItem('contactLastSent') || 0); }catch(_){}
+    if(Date.now() - last < 30000){ showMsg('انتظر شوي قبل إرسال رسالة ثانية.', 'error'); return; }
+    btn.disabled = true;
+    try{
+      const { error } = await supabaseClient.from('contact_messages').insert({
+        name: document.getElementById('contactName').value.trim() || null,
+        reach: document.getElementById('contactReach').value.trim() || null,
+        topic: document.getElementById('contactTopic').value,
+        message: text,
+        user_id: currentSession ? currentSession.user.id : null,
+      });
+      if(error) throw error;
+      try{ sessionStorage.setItem('contactLastSent', String(Date.now())); }catch(_){}
+      document.getElementById('contactMessage').value = '';
+      showMsg('وصلتنا رسالتك، شكراً لتواصلك.', 'success');
+    }catch(err){
+      console.error('تعذّر إرسال الرسالة — تحقق من أن جدول contact_messages تم إنشاؤه في Supabase (ملف contact_messages.sql):', err);
+      showMsg('تعذّر إرسال الرسالة، حاول مرة أخرى لاحقاً.', 'error');
+    }finally{
+      btn.disabled = false;
+    }
+  }
+
+  /* رسائل التواصل في لوحة التحكم */
+  let ADMIN_MESSAGES = [];
+  async function loadAdminMessages(){
+    const { data, error } = await supabaseClient.from('contact_messages')
+      .select('*').order('created_at', { ascending:false });
+    if(error){
+      console.error('تعذّر تحميل رسائل التواصل — تحقق من أن جدول contact_messages موجود في Supabase:', error);
+      ADMIN_MESSAGES = [];
+    }else{
+      ADMIN_MESSAGES = data || [];
+    }
+    const badge = document.getElementById('messagesBadge');
+    if(badge){
+      const n = ADMIN_MESSAGES.filter(m=>m.status !== 'read').length;
+      badge.textContent = n;
+      badge.hidden = n === 0;
+    }
+    renderAdminMessagesList();
+  }
+  function renderAdminMessagesList(){
+    const wrap = document.getElementById('messagesList');
+    if(!wrap) return;
+    const cb = document.getElementById('messagesShowRead');
+    const all = cb && cb.checked;
+    const rows = ADMIN_MESSAGES.filter(m => all || m.status !== 'read');
+    if(rows.length === 0){
+      wrap.innerHTML = `<p style="text-align:center;color:var(--slate-soft);padding:28px;">لا توجد رسائل ${all ? '' : 'جديدة '}حالياً.</p>`;
+      return;
+    }
+    wrap.innerHTML = rows.map(m=>{
+      const read = m.status === 'read';
+      const topic = (CONTACT_TOPICS.find(t=>t.k===m.topic)||{}).label || m.topic || '—';
+      const when = m.created_at ? new Date(m.created_at).toLocaleString('ar') : '—';
+      return `
+      <div class="submission-card ${read?'resolved':''}">
+        <div class="sub-meta">
+          <span class="report-chip">${escapeHtml(topic)}</span>
+          <span>👤 <b>${escapeHtml(m.name || 'بدون اسم')}</b></span>
+          ${m.reach ? `<span class="mono">💬 ${escapeHtml(m.reach)}</span>` : '<span>لم يترك وسيلة رد</span>'}
+          <span>🕒 ${when}</span>
+          ${read ? '<span>✅ مقروءة</span>' : ''}
+        </div>
+        <div class="sub-text">${escapeHtml(m.message || '')}</div>
+        <div class="sub-actions">
+          <button class="btn-icon-sm" onclick="setMessageStatus(${m.id}, '${read?'new':'read'}')">${read ? '↩️ إعادة كغير مقروءة' : '✅ تمت القراءة'}</button>
+          <button class="btn-icon-sm danger" onclick="deleteContactMessage(${m.id})">🗑️ حذف</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  async function setMessageStatus(id, status){
+    try{
+      const { error } = await supabaseClient.from('contact_messages').update({ status }).eq('id', id);
+      if(error) throw error;
+      await loadAdminMessages();
+    }catch(err){
+      console.error('تعذّر تحديث الرسالة:', err);
+      alert('تعذّر تحديث الرسالة: ' + (err.message || 'خطأ غير معروف'));
+    }
+  }
+  async function deleteContactMessage(id){
+    if(!confirm('هل تريد حذف هذه الرسالة؟')) return;
+    try{
+      const { error } = await supabaseClient.from('contact_messages').delete().eq('id', id);
+      if(error) throw error;
+      await loadAdminMessages();
+    }catch(err){
+      console.error('تعذّر حذف الرسالة:', err);
+      alert('تعذّر حذف الرسالة: ' + (err.message || 'خطأ غير معروف'));
     }
   }
 
