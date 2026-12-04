@@ -1264,19 +1264,31 @@
   .note-item .note-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;}
   .note-item .note-date{font-size:calc(12px * var(--fs,1));color:var(--slate-soft);}
   .note-item .note-actions{display:flex;gap:8px;}
-  /* ---- مهامي ---- */
-  .task-add{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px;}
-  .task-add input{flex:1;min-width:0;font:inherit;font-size:calc(14px * var(--fs,1));color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;}
-  .task-add input:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:var(--cyan);}
-  .task-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:calc(13px * var(--fs,1));color:var(--slate-soft);text-align:right;}
-  .task-summary .task-bar{flex:1;min-width:120px;height:8px;background:var(--line);border-radius:100px;overflow:hidden;}
-  .task-summary .task-bar>div{height:100%;width:0;background:var(--green);border-radius:100px;transition:width .3s ease;}
-  .task-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 16px;text-align:right;}
-  .task-item input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);flex-shrink:0;cursor:pointer;}
-  .task-item .task-title{flex:1;min-width:0;font-size:calc(14.5px * var(--fs,1));color:var(--ink);word-break:break-word;line-height:1.7;}
-  .task-item.done .task-title{text-decoration:line-through;color:var(--slate-soft);}
-  .task-del{background:none;border:none;color:var(--slate-soft);font-size:18px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:8px;}
-  .task-del:hover{color:var(--coral);}
+  /* ---- مهامي (يومية / أسبوعية) ---- */
+  .task-add{display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px;}
+  .task-add input[type=text]{flex:1 1 220px;min-width:0;font:inherit;font-size:calc(14px * var(--fs,1));color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;}
+  .task-add input[type=text]:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:var(--cyan);}
+  .task-kind{display:flex;background:var(--paper);border:1.5px solid var(--line);border-radius:100px;padding:3px;gap:2px;}
+  .task-kind button{border:none;background:none;color:var(--slate);font:inherit;font-weight:700;font-size:calc(13px * var(--fs,1));padding:7px 14px;border-radius:100px;cursor:pointer;}
+  .task-kind button.active{background:var(--cyan);color:#fff;}
+  .task-section{text-align:right;}
+  .task-section-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 10px;}
+  .task-section-head h3{font-size:calc(16px * var(--fs,1));font-weight:800;color:var(--ink);}
+  .task-section-head .task-sub{font-size:calc(12.5px * var(--fs,1));color:var(--slate-soft);}
+  .task-section-head .task-bar{flex:1;min-width:100px;height:8px;background:var(--line);border-radius:100px;overflow:hidden;}
+  .task-section-head .task-bar>div{height:100%;width:0;background:var(--green);border-radius:100px;transition:width .3s ease;}
+  .task-section-head .task-frac{font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--slate);}
+  .task-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;}
+  .task-box{position:relative;display:flex;flex-direction:column;gap:12px;min-height:110px;background:var(--card);border:2px solid var(--line);border-radius:var(--radius-md);padding:14px;text-align:right;cursor:pointer;transition:border-color .15s,background .15s,transform .15s;}
+  .task-box:hover{border-color:var(--cyan);transform:translateY(-2px);}
+  .task-box .task-check{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--paper);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:900;flex-shrink:0;}
+  .task-box .task-title{font-size:calc(14.5px * var(--fs,1));line-height:1.7;color:var(--ink);word-break:break-word;}
+  .task-box.done{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--card));}
+  .task-box.done .task-check{background:var(--green);border-color:var(--green);}
+  .task-box.done .task-title{text-decoration:line-through;color:var(--slate-soft);}
+  .task-box .task-del{position:absolute;top:8px;left:8px;background:none;border:none;color:var(--slate-soft);font-size:15px;line-height:1;cursor:pointer;padding:4px 7px;border-radius:8px;}
+  .task-box .task-del:hover{color:var(--coral);}
+  .task-empty{grid-column:1/-1;}
   .settings-back-row{margin-bottom:24px;}
   @media (max-width:760px){
     .sd-head{flex-wrap:wrap;}
@@ -2592,11 +2604,14 @@
     </div>
     <div id="studentTasksPanel" class="saved-q-list" role="tabpanel" hidden>
       <div class="task-add">
-        <input type="text" id="taskInput" maxlength="200" placeholder="أضف مهمة جديدة… مثال: مراجعة محاضرة التشريح" onkeydown="if(event.key==='Enter'){event.preventDefault();addTask();}">
+        <input type="text" id="taskInput" maxlength="200" placeholder="اكتب مهمتك… مثال: مراجعة محاضرة التشريح" onkeydown="if(event.key==='Enter'){event.preventDefault();addTask();}">
+        <div class="task-kind" role="group" aria-label="نوع المهمة">
+          <button type="button" id="taskKindDaily" class="active" onclick="setTaskKind('daily')">يومية</button>
+          <button type="button" id="taskKindWeekly" onclick="setTaskKind('weekly')">أسبوعية</button>
+        </div>
         <button type="button" class="btn-mastered" id="taskAddBtn" onclick="addTask()">إضافة</button>
       </div>
-      <div class="task-summary" id="taskSummary" hidden></div>
-      <div id="tasksList" class="saved-q-list"><div class="saved-q-loading">جارِ التحميل…</div></div>
+      <div id="tasksBoard"><div class="saved-q-loading">جارِ التحميل…</div></div>
     </div>
   </div>
 </section>
@@ -3913,53 +3928,80 @@
     }
   }
 
-  /* ---------- مهام الطالب (يتطلّب جدول public.student_tasks: شغّل ملف student_tasks.sql في Supabase) ---------- */
+  /* ---------- مهام الطالب اليومية/الأسبوعية (يتطلّب جدول public.student_tasks: شغّل ملف student_tasks.sql في Supabase)
+     التأشير يُخزَّن كمفتاح فترة (done_period): تاريخ اليوم للمهام اليومية، وتاريخ بداية الأسبوع (السبت) للأسبوعية،
+     فتُصفَّر المهمة تلقائياً مع بداية يوم أو أسبوع جديد بدون أي عملية إضافية. ---------- */
   let STUDENT_TASKS = [];
+  let taskKind = 'daily';
+
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function ymd(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  function periodKey(kind){
+    const d = new Date();
+    if(kind==='weekly'){
+      // الأسبوع يبدأ السبت: getDay() السبت = 6
+      d.setDate(d.getDate() - ((d.getDay()+1) % 7));
+    }
+    return ymd(d);
+  }
+  function isTaskDone(t){ return t.done_period === periodKey(t.kind); }
+
+  function setTaskKind(k){
+    taskKind = k;
+    document.getElementById('taskKindDaily').classList.toggle('active', k==='daily');
+    document.getElementById('taskKindWeekly').classList.toggle('active', k==='weekly');
+  }
+
+  function taskSectionHtml(kind, title, sub){
+    const list = STUDENT_TASKS.filter(t=>t.kind===kind);
+    const doneN = list.filter(isTaskDone).length;
+    const pct = list.length ? Math.round(doneN/list.length*100) : 0;
+    const boxes = list.length ? list.map(t=>`
+        <div class="task-box${isTaskDone(t)?' done':''}" role="checkbox" tabindex="0" aria-checked="${isTaskDone(t)}"
+             onclick="toggleTask(${t.id})" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleTask(${t.id});}">
+          <button type="button" class="task-del" onclick="event.stopPropagation();deleteTask(${t.id})" aria-label="حذف المهمة">✕</button>
+          <div class="task-check">${isTaskDone(t)?'✓':''}</div>
+          <div class="task-title" dir="auto">${escapeHtml(t.title)}</div>
+        </div>`).join('')
+      : `<div class="saved-q-empty task-empty">ما عندك مهام ${kind==='daily'?'يومية':'أسبوعية'} بعد. أضف مهمة من الحقل فوق.</div>`;
+    return `
+      <div class="task-section">
+        <div class="task-section-head">
+          <h3>${title}</h3>
+          <span class="task-sub">${sub}</span>
+          <div class="task-bar"><div style="width:${pct}%"></div></div>
+          <span class="task-frac">${doneN} / ${list.length}</span>
+        </div>
+        <div class="task-grid">${boxes}</div>
+      </div>`;
+  }
 
   function drawTasks(){
-    const box = document.getElementById('tasksList');
+    const board = document.getElementById('tasksBoard');
     const cnt = document.getElementById('sdCountTasks');
-    const sum = document.getElementById('taskSummary');
-    const total = STUDENT_TASKS.length;
-    const doneN = STUDENT_TASKS.filter(t=>t.done).length;
-    if(cnt) cnt.textContent = total - doneN;
-    if(sum){
-      sum.hidden = total===0;
-      if(total){
-        const pct = Math.round(doneN/total*100);
-        sum.innerHTML = `<span>أنجزت ${doneN} من ${total}</span><div class="task-bar"><div style="width:${pct}%"></div></div>` +
-          (doneN ? `<button type="button" class="note-btn-ghost" onclick="clearDoneTasks()">مسح المنجزة</button>` : '');
-      }
-    }
-    if(!box) return;
-    if(total===0){
-      box.innerHTML = `<div class="saved-q-empty">ما عندك مهام بعد. أضف أول مهمة من الحقل فوق.</div>`;
-      return;
-    }
-    box.innerHTML = STUDENT_TASKS.map(t=>`
-      <div class="task-item${t.done?' done':''}" id="task-${t.id}">
-        <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id}, this.checked)" aria-label="تم إنجاز المهمة">
-        <span class="task-title" dir="auto">${escapeHtml(t.title)}</span>
-        <button type="button" class="task-del" onclick="deleteTask(${t.id})" aria-label="حذف المهمة">✕</button>
-      </div>`).join('');
+    if(cnt) cnt.textContent = STUDENT_TASKS.filter(t=>!isTaskDone(t)).length;
+    if(!board) return;
+    board.innerHTML =
+      taskSectionHtml('daily','📅 مهامي اليومية','تبدأ من جديد كل يوم') +
+      '<div style="height:18px"></div>' +
+      taskSectionHtml('weekly','🗓️ مهامي الأسبوعية','تبدأ من جديد كل سبت');
   }
 
   async function renderTasks(){
-    const box = document.getElementById('tasksList');
-    if(!box || !currentSession) return;
+    const board = document.getElementById('tasksBoard');
+    if(!board || !currentSession) return;
     try{
       const { data, error } = await supabaseClient
         .from('student_tasks')
-        .select('id, title, done, done_at, created_at')
+        .select('id, title, kind, done_period, created_at')
         .eq('user_id', currentSession.user.id)
-        .order('done', { ascending:true })
-        .order('created_at', { ascending:false });
+        .order('created_at', { ascending:true });
       if(error) throw error;
       STUDENT_TASKS = data || [];
       drawTasks();
     }catch(err){
-      console.error('تعذّر جلب المهام (تحقق من إنشاء جدول student_tasks في Supabase):', err);
-      box.innerHTML = `<div class="saved-q-empty">تعذّر تحميل المهام. تأكد من تنفيذ ملف student_tasks.sql في Supabase.</div>`;
+      console.error('تعذّر جلب المهام (تحقق من تنفيذ student_tasks.sql في Supabase):', err);
+      board.innerHTML = `<div class="saved-q-empty">تعذّر تحميل المهام. تأكد من تنفيذ ملف student_tasks.sql في Supabase.</div>`;
     }
   }
 
@@ -3971,33 +4013,33 @@
     btn.disabled = true;
     try{
       const { error } = await supabaseClient.from('student_tasks')
-        .insert({ user_id: currentSession.user.id, title });
+        .insert({ user_id: currentSession.user.id, title, kind: taskKind });
       if(error) throw error;
       inp.value = '';
       await renderTasks();
       inp.focus();
     }catch(err){
-      console.error('تعذّر إضافة المهمة:', err);
+      console.error('تعذّرت إضافة المهمة:', err);
       alert('تعذّرت إضافة المهمة. حاول مرة ثانية.');
     }finally{
       btn.disabled = false;
     }
   }
 
-  async function toggleTask(id, done){
+  async function toggleTask(id){
     if(!currentSession) return;
     const t = STUDENT_TASKS.find(x=>x.id===id); if(!t) return;
-    const prev = { done:t.done, done_at:t.done_at };
-    t.done = done; t.done_at = done ? new Date().toISOString() : null;
+    const prev = t.done_period;
+    t.done_period = isTaskDone(t) ? null : periodKey(t.kind);
     drawTasks();
     try{
       const { error } = await supabaseClient.from('student_tasks')
-        .update({ done, done_at: t.done_at })
+        .update({ done_period: t.done_period })
         .eq('id', id).eq('user_id', currentSession.user.id);
       if(error) throw error;
     }catch(err){
       console.error('تعذّر تحديث المهمة:', err);
-      t.done = prev.done; t.done_at = prev.done_at;
+      t.done_period = prev;
       drawTasks();
       alert('تعذّر تحديث المهمة. حاول مرة ثانية.');
     }
@@ -4005,6 +4047,7 @@
 
   async function deleteTask(id){
     if(!currentSession) return;
+    if(!confirm('حذف هذه المهمة نهائياً؟')) return;
     try{
       const { error } = await supabaseClient.from('student_tasks')
         .delete().eq('id', id).eq('user_id', currentSession.user.id);
@@ -4014,21 +4057,6 @@
     }catch(err){
       console.error('تعذّر حذف المهمة:', err);
       alert('تعذّر حذف المهمة. حاول مرة ثانية.');
-    }
-  }
-
-  async function clearDoneTasks(){
-    if(!currentSession) return;
-    if(!confirm('مسح كل المهام المنجزة؟')) return;
-    try{
-      const { error } = await supabaseClient.from('student_tasks')
-        .delete().eq('user_id', currentSession.user.id).eq('done', true);
-      if(error) throw error;
-      STUDENT_TASKS = STUDENT_TASKS.filter(t=>!t.done);
-      drawTasks();
-    }catch(err){
-      console.error('تعذّر مسح المهام المنجزة:', err);
-      alert('تعذّر مسح المهام المنجزة. حاول مرة ثانية.');
     }
   }
 
