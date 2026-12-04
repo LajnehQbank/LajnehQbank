@@ -2935,6 +2935,7 @@
   setTimeout(() => __resolveSessionReady(), 6000);
   let __questionsLoadedFor = undefined; // معرّف المستخدم الذي حُمّلت الأسئلة على أساسه (null = زائر)
   let isAdmin = false; // determined from public.profiles.role — never trust user_metadata for this
+  let profileBatch = null; // دفعة الطالب من جدول profiles (المصدر الأحدث — تتحدّث عند إعادة تسمية الدفعة)
   let suppressAuthReload = false; // true while handleLogin/handleSignup are already refreshing the bank themselves
 
   async function refreshSession(){
@@ -2956,11 +2957,14 @@
     return (isAdmin || modAccess.all) ? SUBJECTS : SUBJECTS.filter(s => modAccess.subjects.includes(s));
   }
   async function checkAdminRole(){
-    isAdmin = false; isModerator = false; modAccess = { all:false, subjects:[] };
+    isAdmin = false; isModerator = false; modAccess = { all:false, subjects:[] }; profileBatch = null;
     if(!currentSession) return;
     try{
-      const { data, error } = await supabaseClient.from('profiles').select('role').eq('id', currentSession.user.id).single();
+      let res = await supabaseClient.from('profiles').select('role, batch').eq('id', currentSession.user.id).single();
+      if(res.error) res = await supabaseClient.from('profiles').select('role').eq('id', currentSession.user.id).single();
+      const { data, error } = res;
       if(error) throw error;
+      profileBatch = (data && data.batch) || null;
       isAdmin = !!data && data.role === 'admin';
       if(data && data.role === 'moderator'){
         const r = await supabaseClient.from('moderator_access').select('all_subjects, subjects').eq('user_id', currentSession.user.id).single();
@@ -3334,7 +3338,7 @@
 
     document.getElementById('studentProfileAvatar').src = meta.avatar_url || DEFAULT_AVATAR_SVG;
     document.getElementById('studentProfileName').textContent = meta.full_name || 'بدون اسم';
-    document.getElementById('studentProfileBatch').textContent = canonBatch(meta.batch) || '—';
+    document.getElementById('studentProfileBatch').textContent = canonBatch(studentRawBatch()) || '—';
     applyFontSize(meta.font_size || 'medium');
     setStudentTab(studentTab);
     renderNotes();
@@ -3449,7 +3453,7 @@
 
     const batchSel = document.getElementById('studentBatch');
     batchSel.innerHTML = BATCHES.map(b =>
-      `<option value="${b}" ${canonBatch(meta.batch)===b ? 'selected' : ''}>${b}</option>`
+      `<option value="${b}" ${canonBatch(studentRawBatch())===b ? 'selected' : ''}>${b}</option>`
     ).join('');
 
     document.getElementById('studentFontSize').value = meta.font_size || 'medium';
@@ -3841,6 +3845,7 @@
         phone: newPhone,
         batch
       });
+      profileBatch = batch;
     }catch(err){
       console.error('تعذّر مزامنة بيانات الطالب مع جدول profiles:', err);
     }
@@ -5028,12 +5033,46 @@
     const trimmed = newName.trim();
     if(!trimmed || trimmed === currentName) return;
     try{
-      const { error } = await supabaseClient.from('batches').update({ name: trimmed }).eq('id', id);
-      if(error) throw error;
+      /* اسم الدفعة مخزّن كنص في عدة جداول (profiles و questions وبيانات المستخدم في auth)،
+         فتغيير الاسم في جدول batches فقط كان يترك الطلاب والأسئلة القديمة على الاسم القديم.
+         الآن ننقل الجميع للاسم الجديد (بكل صيغ كتابة الاسم القديم: آيفوري/ايفوري…). */
+      const oldKey = batchKey(currentName);
+      const variants = new Set([currentName]);
+      let studentsWithOld = 0;
+      for(const table of ['profiles','questions']){
+        const r = await supabaseClient.from(table).select('batch');
+        (r.data || []).forEach(row=>{
+          if(row.batch && batchKey(row.batch) === oldKey){
+            variants.add(row.batch);
+            if(table === 'profiles') studentsWithOld++;
+          }
+        });
+      }
+      const oldNames = [...variants];
+
+      // الطريقة المفضّلة: دالة قاعدة البيانات (تحدّث كل شيء بما فيها بيانات حسابات الطلاب)
+      const rpc = await supabaseClient.rpc('admin_rename_batch', { p_id: id, p_new_name: trimmed, p_old_names: oldNames });
+      let warn = '';
+      if(rpc.error){
+        console.warn('admin_rename_batch غير متوفرة أو فشلت — سيتم التحديث مباشرة من المتصفح:', rpc.error);
+        const b = await supabaseClient.from('batches').update({ name: trimmed }).eq('id', id);
+        if(b.error) throw b.error;
+        const q = await supabaseClient.from('questions').update({ batch: trimmed }).in('batch', oldNames).select('id');
+        const p = await supabaseClient.from('profiles').update({ batch: trimmed }).in('batch', oldNames).select('id');
+        if(q.error) console.error('تعذّر تحديث دفعة الأسئلة:', q.error);
+        if(p.error) console.error('تعذّر تحديث دفعة الطلاب:', p.error);
+        if(q.error || p.error || (studentsWithOld > 0 && !(p.data && p.data.length))){
+          warn = '\n\nتنبيه: تم تغيير اسم الدفعة، لكن تعذّر تحديث الطلاب المسجّلين سابقاً (صلاحيات قاعدة البيانات). شغّل ملف SQL الخاص بدالة admin_rename_batch في Supabase ثم أعد المحاولة.';
+        }
+      }
+
       await loadBatches();
+      await loadQuestions();
+      await loadAdminStudents();
       renderAdminBatches();
       fillSelect(document.getElementById('signupBatch'), BATCHES);
       renderHomeStats();
+      if(warn) alert(warn.trim());
     }catch(err){
       console.error('تعذّر تعديل اسم الدفعة:', err);
       alert('تعذّر تعديل اسم الدفعة: ' + (err.message || 'خطأ غير معروف'));
@@ -7257,9 +7296,13 @@
   }
 
   /* دفعة الطالب تُقرأ الآن من بياناته الشخصية (بدل اختيارها يدوياً) — لا تظهر المواد إلا بعد تسجيل الدخول */
-  function getStudentBatch(){
+  /* الدفعة الخام للطالب: من جدول profiles أولاً (لأنها تتحدّث تلقائياً عند إعادة تسمية الدفعة)، وإلا من user_metadata */
+  function studentRawBatch(){
     const meta = currentSession && currentSession.user && currentSession.user.user_metadata;
-    return canonBatch(meta && meta.batch) || BATCHES[0];
+    return profileBatch || (meta && meta.batch) || null;
+  }
+  function getStudentBatch(){
+    return canonBatch(studentRawBatch()) || BATCHES[0];
   }
 
   function renderBatchStage(){
