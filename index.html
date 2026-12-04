@@ -3295,9 +3295,18 @@
     document.getElementById('studentProfileBatch').textContent = canonBatch(meta.batch) || '—';
     applyFontSize(meta.font_size || 'medium');
     setStudentTab(studentTab);
-    renderSavedQuestionsList();
     renderNotes();
     loadSavedIds().then(()=>{ const c = document.getElementById('sdCountSaved'); if(c) c.textContent = SAVED_IDS.size; });
+    // عند عمل رفرش على هذه الصفحة تكون الأسئلة (QUESTIONS) لسا ما انحمّلت، فكانت القوائم تظهر فاضية.
+    // ننتظر اكتمال تحميل التطبيق والأسئلة ثم نرسم قائمتي المراجعة والمحفوظات.
+    if(!__appReady){
+      whenAppReady(()=>{
+        const v = document.getElementById('view-student');
+        if(v && v.classList.contains('active')) renderStudentPage();
+      });
+      return;
+    }
+    renderSavedQuestionsList();
     renderStudentDashboard();
   }
 
