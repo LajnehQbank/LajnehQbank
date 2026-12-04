@@ -606,6 +606,31 @@
   .about-v2 .about-gallery{max-width:none;margin-top:46px;aspect-ratio:21/9;}
   @media (max-width:760px){.about-v2 .about-gallery{margin-top:32px;aspect-ratio:16/10;}}
 
+  /* ===== بلّغ عن خطأ بالسؤال ===== */
+  .q-actions{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;}
+  .report-q-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:1.4px solid var(--line);color:var(--slate-soft);padding:7px 13px;border-radius:100px;font-size:calc(12.5px * var(--fs,1));font-weight:700;transition:border-color .18s,color .18s,background-color .18s;}
+  .report-q-btn svg{width:15px;height:15px;flex:0 0 auto;}
+  .report-q-btn:hover{border-color:var(--coral);color:var(--coral);}
+  .report-q-btn.done{border-color:var(--green);color:var(--green);cursor:default;}
+  .q-card-head .report-q-btn{width:34px;height:34px;padding:0;justify-content:center;}
+  .q-card-head .report-q-btn .rl{display:none;}
+  .report-q-preview{direction:ltr;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;font-size:calc(13px * var(--fs,1));line-height:1.7;color:var(--slate-soft);max-height:92px;overflow:hidden;margin-bottom:14px;}
+  .report-reasons{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+  .report-reason{display:flex;align-items:center;gap:10px;border:1.4px solid var(--line);border-radius:var(--radius-md);padding:11px 14px;cursor:pointer;font-size:calc(14px * var(--fs,1));font-weight:700;color:var(--slate);transition:border-color .15s,background-color .15s;}
+  .report-reason input{accent-color:var(--cyan-deep);margin:0;}
+  .report-reason:has(input:checked){border-color:var(--cyan);background:var(--cyan-pale);color:var(--ink);}
+  .report-reason:has(input:focus-visible){outline:3px solid var(--cyan);outline-offset:2px;}
+  textarea.report-details{width:100%;min-height:88px;resize:vertical;border:1.6px solid var(--line);border-radius:var(--radius-md);padding:11px 13px;font-family:inherit;font-size:calc(14px * var(--fs,1));line-height:1.8;background:var(--card);color:var(--ink);}
+  textarea.report-details:focus{outline:none;border-color:var(--cyan);}
+  .report-msg{margin-top:12px;font-size:calc(13.5px * var(--fs,1));font-weight:700;}
+  .report-msg.error{color:var(--coral);}
+  .report-msg.success{color:var(--green);}
+  .report-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+  .reports-toggle{display:inline-flex;align-items:center;gap:8px;font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--slate);margin-bottom:14px;cursor:pointer;}
+  .report-chip{display:inline-block;background:color-mix(in srgb,var(--coral) 14%,var(--card));color:var(--coral);font-weight:800;padding:3px 11px;border-radius:100px;font-size:calc(12px * var(--fs,1));}
+  .report-chip.repeat{background:var(--coral);color:#fff;}
+  .submission-card.resolved{opacity:.62;}
+
   /* footer */
   footer{border-top:1px solid var(--line);padding:36px 0;margin-top:20px;}
   .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
@@ -2547,6 +2572,7 @@
       <div class="admin-tabgroup"><span class="admin-tabgroup-label">المحتوى</span>
         <button type="button" class="admin-subtab active" id="adminTabBtnQuestions" onclick="showAdminTab('questions')"><span class="ti">📋</span><span class="tl">الأسئلة</span></button>
         <button type="button" class="admin-subtab" id="adminTabBtnSubmissions" onclick="showAdminTab('submissions')"><span class="ti">📥</span><span class="tl">أسئلة الطلاب</span><span class="tab-badge" id="submissionsBadge" hidden>0</span></button>
+        <button type="button" class="admin-subtab" id="adminTabBtnReports" onclick="showAdminTab('reports')"><span class="ti">🚩</span><span class="tl">بلاغات الأسئلة</span><span class="tab-badge" id="reportsBadge" hidden>0</span></button>
         <button type="button" class="admin-subtab" id="adminTabBtnSubjects" onclick="showAdminTab('subjects')"><span class="ti">🧪</span><span class="tl">المواد الدراسية</span></button>
         <button type="button" class="admin-subtab" id="adminTabBtnLectures" onclick="showAdminTab('lectures')"><span class="ti">🎓</span><span class="tl">المحاضرات</span></button>
       </div>
@@ -2616,6 +2642,15 @@
         <div class="panel-head-text"><h3>أسئلة الطلاب</h3><p>الأسئلة التي يبعثها الطلاب من صفحة "متذكر سؤال" تظهر هنا فوراً. راجعها، وحوّل أي سؤال جيد إلى بنك الأسئلة، أو احذف ما لا يلزم.</p></div>
       </div>
       <div id="submissionsList"></div>
+    </div>
+
+    <!-- ---- Panel: Question reports (بلاغات الأسئلة) ---- -->
+    <div class="admin-panel" id="adminPanelReports">
+      <div class="panel-head">
+        <div class="panel-head-text"><h3>بلاغات الأسئلة</h3><p>الطلاب يبلّغون من داخل الاختبار عن أي سؤال أو إجابة فيها خطأ. افتح السؤال، صحّحه، ثم علّم البلاغ كمحلول.</p></div>
+      </div>
+      <label class="reports-toggle"><input type="checkbox" id="reportsShowResolved" onchange="renderAdminReportsList()"> إظهار البلاغات المحلولة</label>
+      <div id="reportsList"></div>
     </div>
 
     <!-- ---- Panel: Subjects (المواد) ---- -->
@@ -2921,6 +2956,22 @@
     </div>
   </div>
 </footer>
+
+<!-- ===================== نافذة "بلّغ عن خطأ بالسؤال" ===================== -->
+<div class="detail-modal-overlay" id="reportOverlay" hidden onclick="if(event.target===this) closeReportModal();">
+  <div class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <button type="button" class="detail-modal-close" onclick="closeReportModal()" aria-label="إغلاق">✕</button>
+    <div class="detail-modal-head"><h3 id="reportTitle">بلّغ عن خطأ بالسؤال</h3></div>
+    <div class="report-q-preview" id="reportPreview"></div>
+    <div class="report-reasons" id="reportReasons" role="radiogroup" aria-label="نوع الخطأ"></div>
+    <textarea class="report-details" id="reportDetails" maxlength="1000" placeholder="اكتب تفاصيل الخطأ، وإذا عندك الإجابة الصحيحة ومصدرها اذكرها (اختياري)"></textarea>
+    <p class="report-msg" id="reportMsg" hidden></p>
+    <div class="report-actions">
+      <button type="button" class="btn-continue" id="reportSubmitBtn" onclick="submitReport()">إرسال البلاغ</button>
+      <button type="button" class="btn-back" onclick="closeReportModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
 
 <!-- ===================== "تعرّف على الكلية" — نافذة التفاصيل ===================== -->
 <div class="detail-modal-overlay" id="aboutDetailOverlay" hidden onclick="if(event.target===this) closeAboutDetail();">
@@ -3460,7 +3511,7 @@
               <span class="tag subject">${q.subject||''}</span>
               ${q.lecture ? `<span class="tag type">${q.lecture}</span>` : ''}
             </div>
-            <div class="q-card-head"><h4 dir="ltr" class="q-en">${q.text}</h4>${saveBtnHtml(q.id)}</div>
+            <div class="q-card-head"><h4 dir="ltr" class="q-en">${q.text}</h4>${qActionsHtml(q)}</div>
             ${renderOptionsHtml(q, { selectedIndex: picked, revealed:true })}
             ${renderExplanationHtml(q)}
             <div class="review-foot">
@@ -3824,7 +3875,7 @@
             </div>
             <div class="q-card-head">
               <h4 dir="ltr" class="q-en">${q.text}</h4>
-              ${saveBtnHtml(q.id)}
+              ${qActionsHtml(q)}
             </div>
             ${q.options && q.options.length>=2
               ? renderOptionsHtml(q, { revealed:true })
@@ -6461,13 +6512,14 @@
   async function showAdminTab(tab){
     if(isModerator && tab !== 'questions') return;
     if(tab === 'moderators' && !isAdmin) return;
-    ['questions','submissions','subjects','batches','gallery','lectures','texts','analytics','moderators'].forEach(t=>{
+    ['questions','submissions','reports','subjects','batches','gallery','lectures','texts','analytics','moderators'].forEach(t=>{
       document.getElementById('adminPanel' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t===tab);
       document.getElementById('adminTabBtn' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t===tab);
     });
     document.getElementById('adminAddQuestionBtn').hidden = tab!=='questions';
     document.getElementById('adminImportQuestionsBtn').hidden = tab!=='questions';
     if(tab==='submissions') loadAdminSubmissions();
+    if(tab==='reports') loadAdminReports();
     if(tab==='subjects') renderAdminSubjects();
     if(tab==='batches') renderAdminBatches();
     if(tab==='gallery') renderAdminGallery();
@@ -7178,7 +7230,7 @@
             <div class="q-card-body">
               <div class="q-card-head">
                 <h4 dir="ltr" class="q-en">${q.text}</h4>
-                ${currentSession ? saveBtnHtml(q.id) : ''}
+                ${qActionsHtml(q, !!currentSession)}
               </div>
               <div class="q-meta">${meta}</div>
             </div>
@@ -7222,7 +7274,7 @@
                 <span class="e-index">سؤال ${sess.cursor+1} من ${sess.questions.length}</span>
                 <div class="head-actions">
                   ${examFlagBtnHtml(sess)}
-                  ${currentSession ? saveBtnHtml(q.id) : ''}
+                  ${reportBtnHtml(q)}${currentSession ? saveBtnHtml(q.id) : ''}
                 </div>
               </div>
               <h3 dir="ltr" class="q-en">${q.text}</h3>
@@ -7289,7 +7341,7 @@
               <div class="head-actions">
                 <span class="exam-timer mono" id="examTimer" dir="ltr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span id="examTimerText">01:00</span></span>
                 ${examFlagBtnHtml(sess)}
-                ${currentSession ? saveBtnHtml(q.id) : ''}
+                ${reportBtnHtml(q)}${currentSession ? saveBtnHtml(q.id) : ''}
               </div>
             </div>
             <h3 dir="ltr" class="q-en">${q.text}</h3>
@@ -7696,6 +7748,196 @@
     await loadAdminQuestions();
     renderAdminTable();
     if(isAdmin) await loadAdminSubmissions();
+    if(isAdmin) await loadAdminReports();
+  }
+
+
+  /* ---------- بلّغ عن خطأ بالسؤال (الطالب) — جدول question_reports ---------- */
+  const REPORT_REASONS = [
+    {k:'wrong_answer',      label:'الإجابة الصحيحة المحددة غير صحيحة'},
+    {k:'wrong_question',    label:'خطأ في نص السؤال أو الخيارات'},
+    {k:'wrong_explanation', label:'الشرح غير صحيح أو غير واضح'},
+    {k:'typo',              label:'خطأ إملائي أو لغوي'},
+    {k:'other',             label:'سبب آخر'},
+  ];
+  const REPORTED_IDS = new Set();
+  let reportingQId = null;
+
+  function reportBtnHtml(q){
+    if(!currentSession || !q || q.locked) return '';
+    const done = REPORTED_IDS.has(q.id);
+    const label = done ? 'تم الإبلاغ' : 'بلّغ عن خطأ';
+    return `<button type="button" class="report-q-btn ${done?'done':''}" data-rqid="${q.id}"
+      onclick="event.stopPropagation();${done?'':`openReportModal(${q.id})`}"
+      title="${label}" aria-label="${label}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span class="rl">${label}</span></button>`;
+  }
+  function qActionsHtml(q, withSave=true){
+    return `<span class="q-actions">${reportBtnHtml(q)}${withSave ? saveBtnHtml(q.id) : ''}</span>`;
+  }
+  function findQuestionById(id){
+    const fromSession = state.session && state.session.questions.find(q=>q.id===id);
+    return fromSession || QUESTIONS.find(q=>q.id===id) || null;
+  }
+  function plainText(html){
+    const d = document.createElement('div');
+    d.innerHTML = html || '';
+    return (d.textContent || '').replace(/\s+/g,' ').trim();
+  }
+  function openReportModal(qId){
+    if(!currentSession){ go('login'); return; }
+    const q = findQuestionById(qId);
+    if(!q) return;
+    reportingQId = qId;
+    document.getElementById('reportPreview').textContent = plainText(q.text).slice(0,260);
+    document.getElementById('reportReasons').innerHTML = REPORT_REASONS.map((r,i)=>
+      `<label class="report-reason"><input type="radio" name="reportReason" value="${r.k}" ${i===0?'checked':''}> ${r.label}</label>`
+    ).join('');
+    document.getElementById('reportDetails').value = '';
+    const msg = document.getElementById('reportMsg'); msg.hidden = true; msg.textContent = '';
+    document.getElementById('reportSubmitBtn').disabled = false;
+    document.getElementById('reportOverlay').hidden = false;
+    document.getElementById('reportDetails').focus();
+  }
+  function closeReportModal(){
+    document.getElementById('reportOverlay').hidden = true;
+    reportingQId = null;
+  }
+  async function submitReport(){
+    const msg = document.getElementById('reportMsg');
+    const btn = document.getElementById('reportSubmitBtn');
+    const q = findQuestionById(reportingQId);
+    const checked = document.querySelector('#reportReasons input[name="reportReason"]:checked');
+    const details = document.getElementById('reportDetails').value.trim();
+    const showMsg = (t, kind)=>{ msg.textContent = t; msg.className = 'report-msg ' + kind; msg.hidden = false; };
+    if(!q || !currentSession) return;
+    if(!checked){ showMsg('اختر نوع الخطأ أولاً.', 'error'); return; }
+    if(checked.value === 'other' && !details){ showMsg('اكتب تفاصيل الخطأ عند اختيار "سبب آخر".', 'error'); return; }
+    btn.disabled = true;
+    try{
+      const meta = (currentSession.user && currentSession.user.user_metadata) || {};
+      const { error } = await supabaseClient.from('question_reports').insert({
+        question_id: q.id,
+        subject: q.subject || null,
+        lecture: q.lecture || null,
+        question_text: plainText(q.text).slice(0,300),
+        reason: checked.value,
+        details: details || null,
+        reporter_name: meta.full_name || null,
+        reporter_id: currentSession.user.id,
+      });
+      if(error) throw error;
+      REPORTED_IDS.add(q.id);
+      document.querySelectorAll(`.report-q-btn[data-rqid="${q.id}"]`).forEach(b=>{
+        b.classList.add('done'); b.title = b.ariaLabel = 'تم الإبلاغ';
+        b.setAttribute('onclick','event.stopPropagation()');
+        const l = b.querySelector('.rl'); if(l) l.textContent = 'تم الإبلاغ';
+      });
+      showMsg('وصل البلاغ، شكراً لمساعدتك في تحسين البنك.', 'success');
+      setTimeout(closeReportModal, 1300);
+    }catch(err){
+      console.error('تعذّر إرسال البلاغ — تحقق من أن جدول question_reports تم إنشاؤه في Supabase (ملف question_reports.sql):', err);
+      showMsg('تعذّر إرسال البلاغ، حاول مرة أخرى لاحقاً.', 'error');
+      btn.disabled = false;
+    }
+  }
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      const ov = document.getElementById('reportOverlay');
+      if(ov && !ov.hidden) closeReportModal();
+    }
+  });
+
+  /* ---------- بلاغات الأسئلة (لوحة التحكم) ---------- */
+  let ADMIN_REPORTS = [];
+
+  async function loadAdminReports(){
+    const { data, error } = await supabaseClient.from('question_reports')
+      .select('*').order('created_at', { ascending:false });
+    if(error){
+      console.error('تعذّر تحميل بلاغات الأسئلة — تحقق من أن جدول question_reports موجود في Supabase:', error);
+      ADMIN_REPORTS = [];
+    }else{
+      ADMIN_REPORTS = data || [];
+    }
+    const badge = document.getElementById('reportsBadge');
+    if(badge){
+      const n = ADMIN_REPORTS.filter(r=>r.status !== 'resolved').length;
+      badge.textContent = n;
+      badge.hidden = n === 0;
+    }
+    renderAdminReportsList();
+  }
+
+  function renderAdminReportsList(){
+    const wrap = document.getElementById('reportsList');
+    if(!wrap) return;
+    const showResolved = document.getElementById('reportsShowResolved');
+    const all = showResolved && showResolved.checked;
+    const rows = ADMIN_REPORTS.filter(r => all || r.status !== 'resolved');
+    if(rows.length === 0){
+      wrap.innerHTML = `<p style="text-align:center;color:var(--slate-soft);padding:28px;">لا توجد بلاغات ${all ? '' : 'مفتوحة '}حالياً.</p>`;
+      return;
+    }
+    const openCount = {};
+    ADMIN_REPORTS.forEach(r=>{ if(r.status !== 'resolved') openCount[r.question_id] = (openCount[r.question_id]||0) + 1; });
+    wrap.innerHTML = rows.map(r=>{
+      const resolved = r.status === 'resolved';
+      const reason = (REPORT_REASONS.find(x=>x.k===r.reason)||{}).label || r.reason || '—';
+      const when = r.created_at ? new Date(r.created_at).toLocaleString('ar') : '—';
+      const n = openCount[r.question_id] || 0;
+      return `
+      <div class="submission-card ${resolved?'resolved':''}">
+        <div class="sub-meta">
+          <span class="report-chip">${escapeHtml(reason)}</span>
+          ${n > 1 && !resolved ? `<span class="report-chip repeat">${n} بلاغات على هذا السؤال</span>` : ''}
+          <span>👤 <b>${escapeHtml(r.reporter_name || 'طالب')}</b></span>
+          ${r.subject ? `<span>📘 <b>${escapeHtml(r.subject)}</b></span>` : ''}
+          ${r.lecture ? `<span>🗂️ ${escapeHtml(r.lecture)}</span>` : ''}
+          <span>🕒 ${when}</span>
+          ${resolved ? '<span>✅ محلول</span>' : ''}
+        </div>
+        <div class="sub-text" dir="ltr" style="text-align:left;">${escapeHtml(r.question_text || '')}</div>
+        ${r.details ? `<div class="sub-text">${escapeHtml(r.details)}</div>` : ''}
+        <div class="sub-actions">
+          <button class="btn-icon-sm" onclick="openReportedQuestion(${r.question_id})">✏️ فتح السؤال للتعديل</button>
+          <button class="btn-icon-sm" onclick="setReportStatus(${r.id}, '${resolved?'open':'resolved'}')">${resolved ? '↩️ إعادة فتح' : '✅ تم الحل'}</button>
+          <button class="btn-icon-sm danger" onclick="deleteReport(${r.id})">🗑️ حذف</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function openReportedQuestion(qid){
+    if(!ADMIN_QUESTIONS.find(q=>q.id===qid)){
+      alert('هذا السؤال غير موجود بقائمة الأسئلة (ربما تم حذفه).');
+      return;
+    }
+    showAdminTab('questions');
+    openQuestionForm(qid);
+  }
+
+  async function setReportStatus(id, status){
+    try{
+      const { error } = await supabaseClient.from('question_reports').update({ status }).eq('id', id);
+      if(error) throw error;
+      await loadAdminReports();
+    }catch(err){
+      console.error('تعذّر تحديث حالة البلاغ:', err);
+      alert('تعذّر تحديث البلاغ: ' + (err.message || 'خطأ غير معروف'));
+    }
+  }
+
+  async function deleteReport(id){
+    if(!confirm('هل تريد حذف هذا البلاغ؟')) return;
+    try{
+      const { error } = await supabaseClient.from('question_reports').delete().eq('id', id);
+      if(error) throw error;
+      await loadAdminReports();
+    }catch(err){
+      console.error('تعذّر حذف البلاغ:', err);
+      alert('تعذّر حذف البلاغ: ' + (err.message || 'خطأ غير معروف'));
+    }
   }
 
   /* ---------- أسئلة الطلاب الواردة (question_submissions) ---------- */
