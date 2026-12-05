@@ -847,6 +847,27 @@
   }
   .setup-head .side-note{font-size:calc(13px * var(--fs,1));color:var(--slate-soft);font-weight:600;}
   .setup-head .side-note b{color:var(--cyan-deep);}
+  .setup-head h3[data-n]::before{content:attr(data-n);}
+  .setup-section[hidden]{display:none;}
+  .setup-steps{list-style:none;margin:0 0 16px;padding:16px 10px 12px;display:flex;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);}
+  .setup-steps li{flex:1;min-width:0;position:relative;display:flex;justify-content:center;}
+  .setup-steps li::before{content:'';position:absolute;top:15px;inset-inline-start:50%;width:100%;height:2px;background:var(--line);}
+  .setup-steps li:last-child::before{display:none;}
+  .setup-steps li.done::before{background:var(--cyan);}
+  .sstep{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:none;padding:0 4px;font-family:inherit;cursor:pointer;max-width:100%;}
+  .sstep:disabled{cursor:default;}
+  .sstep .s-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--slate-soft);
+    display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:calc(13px * var(--fs,1));font-weight:700;transition:all .2s;}
+  .sstep .s-lbl{font-size:calc(12.5px * var(--fs,1));font-weight:600;color:var(--slate-soft);text-align:center;line-height:1.4;}
+  .setup-steps li.done .s-dot{background:var(--cyan);border-color:var(--cyan);color:#fff;}
+  .setup-steps li.done .s-lbl{color:var(--slate);}
+  .setup-steps li.current .s-dot{background:var(--slate);border-color:var(--slate);color:#fff;box-shadow:0 0 0 4px var(--cyan-pale);}
+  .setup-steps li.current .s-lbl{color:var(--ink);font-weight:800;}
+  .setup-steps li.locked .sstep{opacity:.55;}
+  .setup-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;}
+  .setup-nav button[hidden]{display:none;}
+  .setup-nav .btn-continue{margin-inline-start:auto;}
+  @media (max-width:640px){.sstep .s-lbl{font-size:calc(11.5px * var(--fs,1));}.setup-steps{padding:14px 4px 10px;}}
   .setup-hint{font-size:calc(12.5px * var(--fs,1));color:var(--slate-soft);margin-top:-8px;margin-bottom:18px;}
   .side-link{background:none;border:none;color:var(--cyan-deep);font-size:calc(13px * var(--fs,1));font-weight:700;text-decoration:underline;padding:0;}
   .side-link:hover{color:var(--cyan);}
@@ -2367,30 +2388,32 @@
     <div class="stage" id="stageSetup" hidden>
       <div class="stage-head setup-stage-head">
         <h2>إعداد الاختبار</h2>
-        <p>اختر نوع الأسئلة والمحاضرات والعدد والنمط، ثم ابدأ — ملخص اختيارك بيظهر بالجنب.</p>
+        <p>أربع خطوات سريعة: نوع الأسئلة، المحاضرات، العدد، النمط — وملخص اختيارك بيظهر بالجنب.</p>
       </div>
       <div class="setup-shell">
         <div class="setup-main">
 
-        <div class="setup-section nature-section" id="natureSection">
+        <ol class="setup-steps" id="setupSteps" aria-label="خطوات إعداد الاختبار"></ol>
+
+        <div class="setup-section nature-section" id="natureSection" data-sstep="0">
           <div class="setup-head">
-            <h3>طبيعة الأسئلة</h3>
+            <h3 data-n="1">طبيعة الأسئلة</h3>
           </div>
           <p class="nature-hint" id="natureHint">👇 حدّد أولاً نوع الأسئلة اللي بدك تتدرب عليها</p>
           <div class="nature-grid" id="natureGrid"></div>
         </div>
 
-        <div class="setup-section">
+        <div class="setup-section" data-sstep="1" hidden>
           <div class="setup-head">
-            <h3>المحاضرات</h3>
+            <h3 data-n="2">المحاضرات</h3>
             <button class="side-link" id="selectAllBtn" onclick="toggleSelectAllLectures()">تحديد / إلغاء الكل</button>
           </div>
           <div class="lecture-list" id="lectureList"></div>
         </div>
 
-        <div class="setup-section">
+        <div class="setup-section" data-sstep="2" hidden>
           <div class="setup-head">
-            <h3>عدد الأسئلة</h3>
+            <h3 data-n="3">عدد الأسئلة</h3>
             <span class="side-note">المتاح: <b id="countAvailable">0</b></span>
           </div>
           <div class="stepper-shell">
@@ -2401,11 +2424,16 @@
           <p class="stepper-note">الحد الأقصى المتاح لهذا الاختيار: <b id="countMax">50</b> سؤال</p>
         </div>
 
-        <div class="setup-section">
+        <div class="setup-section" data-sstep="3" hidden>
           <div class="setup-head">
-            <h3>طبيعة الاختبار</h3>
+            <h3 data-n="4">طبيعة الاختبار</h3>
           </div>
           <div class="mode-grid" id="modeGrid"></div>
+        </div>
+
+        <div class="setup-nav">
+          <button type="button" class="btn-back" id="setupPrev" onclick="setupGo(-1)" hidden>→ السابق</button>
+          <button type="button" class="btn-continue" id="setupNext" onclick="setupGo(1)" disabled>التالي ←</button>
         </div>
 
         </div>
@@ -7417,6 +7445,7 @@
   }
 
   function selectSubject(subject){
+    setupStep = 0;
     state.subject = subject;
     state.nature = null; state.lectures = []; state.mode = null; state.session = null; state.count = 10;
     state.step = 'setup';
@@ -7452,6 +7481,51 @@
     renderCountBlock();
     renderModeBlock();
     updateStartButton();
+    renderSetupSteps();
+  }
+
+  /* ---------- خطوات الإعداد (قسم واحد يظهر كل مرة) ---------- */
+  const SETUP_STEPS = [{t:'نوع الأسئلة'},{t:'المحاضرات'},{t:'العدد'},{t:'النمط'}];
+  let setupStep = 0;
+  function setupStepValid(i){
+    if(i===0) return !!state.nature;
+    if(i===1) return state.lectures.length>0;
+    if(i===2) return availableForSelection()>0 && state.count>=1;
+    if(i===3) return !!state.mode;
+    return false;
+  }
+  function setupMaxReach(){            // أبعد خطوة مسموح الوصول إليها (أول خطوة غير مكتملة)
+    for(let i=0;i<SETUP_STEPS.length-1;i++) if(!setupStepValid(i)) return i;
+    return SETUP_STEPS.length-1;
+  }
+  function renderSetupSteps(){
+    const box = document.getElementById('setupSteps'); if(!box) return;
+    const maxReach = setupMaxReach();
+    if(setupStep > maxReach) setupStep = maxReach;
+    box.innerHTML = SETUP_STEPS.map((st,i)=>{
+      const status = i===setupStep ? 'current' : (i<setupStep || (i<maxReach && setupStepValid(i)) ? 'done' : 'todo');
+      const locked = i>maxReach;
+      const dot = (status==='done') ? '✓' : String(i+1);
+      return `<li class="${status}${locked?' locked':''}"><button type="button" class="sstep" ${locked?'disabled':''} ${status==='current'?'aria-current="step"':''} onclick="setupJump(${i})"><span class="s-dot">${dot}</span><span class="s-lbl">${st.t}</span></button></li>`;
+    }).join('');
+    document.querySelectorAll('#stageSetup .setup-section[data-sstep]').forEach(sec=>{
+      sec.hidden = Number(sec.dataset.sstep) !== setupStep;
+    });
+    const prev = document.getElementById('setupPrev'), next = document.getElementById('setupNext');
+    if(prev) prev.hidden = setupStep===0;
+    if(next){
+      next.hidden = setupStep===SETUP_STEPS.length-1;
+      next.disabled = !setupStepValid(setupStep);
+    }
+  }
+  function setupJump(i){ if(i<=setupMaxReach()){ setupStep = i; renderSetupSteps(); } }
+  function setupGo(d){
+    const n = setupStep + d;
+    if(n<0 || n>=SETUP_STEPS.length) return;
+    if(d>0 && !setupStepValid(setupStep)) return;
+    setupStep = n; renderSetupSteps();
+    const top = document.getElementById('setupSteps');
+    if(top && top.getBoundingClientRect().top < 0) top.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
   const NATURE_ICONS = {
@@ -7477,6 +7551,7 @@
     state.nature = nature;
     state.lectures = [];
     renderSetupStage();
+    setTimeout(()=>{ if(setupStep===0 && state.nature){ setupStep = 1; renderSetupSteps(); } }, 260);   // ننتقل لخطوة المحاضرات تلقائياً
   }
 
   function renderLectureBlock(){
@@ -7512,6 +7587,7 @@
     renderLectureBlock();
     renderCountBlock();
     updateStartButton();
+    renderSetupSteps();
   }
   function toggleSelectAllLectures(){
     if(!state.nature) return;
@@ -7522,6 +7598,7 @@
     renderLectureBlock();
     renderCountBlock();
     updateStartButton();
+    renderSetupSteps();
   }
 
   function renderCountBlock(){
@@ -7543,6 +7620,7 @@
     clampCount();
     document.getElementById('countInput').value = state.count;
     updateStartButton();
+    renderSetupSteps();
   }
   function stepCount(delta){
     const input = document.getElementById('countInput');
@@ -7569,6 +7647,7 @@
     state.mode = mode;
     renderModeBlock();
     updateStartButton();
+    renderSetupSteps();
   }
 
   function updateStartButton(){
@@ -7588,7 +7667,10 @@
       note.textContent = `سيتضمّن الاختبار ${Math.min(state.count, available)} سؤال.`;
       note.classList.add('ok');
     }else{
-      note.textContent = 'لا توجد أسئلة مطابقة لهذا الاختيار حالياً.';
+      note.textContent = !state.nature ? 'ابدأ باختيار نوع الأسئلة.'
+        : state.lectures.length===0 ? 'اختر محاضرة واحدة على الأقل.'
+        : available===0 ? 'لا توجد أسئلة مطابقة لهذا الاختيار حالياً.'
+        : 'اختر نمط الاختبار لتبدأ.';
       note.classList.remove('ok');
     }
   }
