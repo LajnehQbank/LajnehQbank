@@ -847,33 +847,6 @@
   }
   .setup-head .side-note{font-size:calc(13px * var(--fs,1));color:var(--slate-soft);font-weight:600;}
   .setup-head .side-note b{color:var(--cyan-deep);}
-  /* تنظيم صفحة الإعداد: كل الأقسام ظاهرة، بطاقات مضغوطة، علامة ✓ لكل قسم مكتمل */
-  .setup-section.done .setup-head h3::before{content:'✓';background:var(--cyan);color:#fff;}
-  .setup-section{transition:border-color .2s;}
-  .setup-section.done{border-color:rgba(18,162,219,.35);}
-  .setup-head-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
-  .sel-pill{background:var(--cyan-pale);color:var(--cyan-deep);font-size:calc(12px * var(--fs,1));font-weight:700;padding:4px 12px;border-radius:100px;}
-  .sel-pill[hidden]{display:none;}
-  .lect-search{width:100%;margin:-4px 0 14px;font:inherit;font-size:calc(14px * var(--fs,1));color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:10px 14px;}
-  .lect-search[hidden]{display:none;}
-  .lect-search:focus{outline:none;border-color:var(--cyan);}
-  .lecture-list{max-height:340px;overflow:auto;padding:2px;}
-  .setup-duo{display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr);gap:16px;align-items:stretch;}
-  .setup-duo .setup-section{margin-bottom:0;display:flex;flex-direction:column;}
-  .setup-duo .stepper-shell{margin:auto;}
-  .setup-duo .mode-grid{grid-template-columns:1fr 1fr;}
-  .setup-main > .setup-section, .setup-main > .setup-duo{margin-bottom:16px;}
-  .setup-main > .setup-duo:last-child{margin-bottom:0;}
-  /* بطاقات مضغوطة: الأيقونة بجنب العنوان */
-  .setup-main .nature-card, .setup-main .mode-card{display:grid;grid-template-columns:auto 1fr;align-items:center;justify-items:start;column-gap:12px;row-gap:6px;padding:14px 16px;}
-  .setup-main .nature-card p, .setup-main .mode-card p{grid-column:1 / -1;}
-  .setup-main .nature-card h4, .setup-main .mode-card h4{align-self:center;}
-  .setup-main .nature-card .n-icon, .setup-main .mode-card .m-icon{width:32px;height:32px;}
-  @media (max-width:900px){
-    .setup-duo{grid-template-columns:1fr;}
-    .setup-duo .setup-section{margin-bottom:0;}
-  }
-  @media (max-width:640px){.setup-duo .mode-grid{grid-template-columns:1fr;}.lecture-list{max-height:300px;}}
   .setup-hint{font-size:calc(12.5px * var(--fs,1));color:var(--slate-soft);margin-top:-8px;margin-bottom:18px;}
   .side-link{background:none;border:none;color:var(--cyan-deep);font-size:calc(13px * var(--fs,1));font-weight:700;text-decoration:underline;padding:0;}
   .side-link:hover{color:var(--cyan);}
@@ -2407,21 +2380,15 @@
           <div class="nature-grid" id="natureGrid"></div>
         </div>
 
-        <div class="setup-section" id="lectSection">
+        <div class="setup-section">
           <div class="setup-head">
             <h3>المحاضرات</h3>
-            <div class="setup-head-tools">
-              <span class="sel-pill" id="lectSel" hidden></span>
-              <button class="side-link" id="selectAllBtn" onclick="toggleSelectAllLectures()">تحديد / إلغاء الكل</button>
-            </div>
+            <button class="side-link" id="selectAllBtn" onclick="toggleSelectAllLectures()">تحديد / إلغاء الكل</button>
           </div>
-          <input type="search" class="lect-search" id="lectSearch" placeholder="ابحث عن محاضرة…" oninput="onLectSearch(this.value)" hidden>
           <div class="lecture-list" id="lectureList"></div>
         </div>
 
-        <div class="setup-duo">
-
-        <div class="setup-section" id="countSection">
+        <div class="setup-section">
           <div class="setup-head">
             <h3>عدد الأسئلة</h3>
             <span class="side-note">المتاح: <b id="countAvailable">0</b></span>
@@ -2434,14 +2401,12 @@
           <p class="stepper-note">الحد الأقصى المتاح لهذا الاختيار: <b id="countMax">50</b> سؤال</p>
         </div>
 
-        <div class="setup-section" id="modeSection">
+        <div class="setup-section">
           <div class="setup-head">
             <h3>طبيعة الاختبار</h3>
           </div>
           <div class="mode-grid" id="modeGrid"></div>
         </div>
-        </div>
-
 
         </div>
 
@@ -7452,7 +7417,6 @@
   }
 
   function selectSubject(subject){
-    lectQuery = '';
     state.subject = subject;
     state.nature = null; state.lectures = []; state.mode = null; state.session = null; state.count = 10;
     state.step = 'setup';
@@ -7515,13 +7479,8 @@
     renderSetupStage();
   }
 
-  let lectQuery = '';
-  function onLectSearch(v){ lectQuery = (v||'').trim().toLowerCase(); renderLectureBlock(); }
   function renderLectureBlock(){
     const list = document.getElementById('lectureList');
-    const sSearch = document.getElementById('lectSearch'), sPill = document.getElementById('lectSel');
-    if(sSearch) sSearch.hidden = true;
-    if(sPill) sPill.hidden = true;
     if(!state.nature){
       list.innerHTML = `<div class="lecture-empty">اختر طبيعة الأسئلة أولاً لعرض المحاضرات المتاحة.</div>`;
       return;
@@ -7534,11 +7493,7 @@
       return;
     }
     const checkIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"/></svg>`;
-    if(sSearch){ sSearch.hidden = withCounts.length <= 6; if(sSearch.hidden && lectQuery){ lectQuery=''; sSearch.value=''; } }
-    if(sPill){ sPill.hidden = false; sPill.textContent = state.lectures.length + ' من ' + withCounts.length + ' محددة'; }
-    const shown = lectQuery ? withCounts.filter(x=>x.t.toLowerCase().includes(lectQuery)) : withCounts;
-    if(shown.length===0){ list.innerHTML = `<div class="lecture-empty">لا نتائج مطابقة للبحث.</div>`; return; }
-    list.innerHTML = shown.map(({t,count})=>{
+    list.innerHTML = withCounts.map(({t,count})=>{
       const checked = state.lectures.includes(t);
       return `
         <button class="lecture-item ${checked?'checked':''}" onclick="toggleLecture('${t.replace(/'/g,"\\'")}')">
@@ -7623,11 +7578,6 @@
     const btn = document.getElementById('startBtn');
     const note = document.getElementById('startNote');
     btn.disabled = !ready;
-    const mark = (id, ok)=>{ const el = document.getElementById(id); if(el) el.classList.toggle('done', !!ok); };
-    mark('natureSection', !!state.nature);
-    mark('lectSection', state.lectures.length>0);
-    mark('countSection', state.lectures.length>0 && available>0);
-    mark('modeSection', !!state.mode);
     const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
     setTxt('sumSubject', state.subject || '—');
     setTxt('sumNature', (NATURES.find(x=>x.k===state.nature)||{}).label || '—');
@@ -7638,10 +7588,7 @@
       note.textContent = `سيتضمّن الاختبار ${Math.min(state.count, available)} سؤال.`;
       note.classList.add('ok');
     }else{
-      note.textContent = !state.nature ? 'ابدأ باختيار نوع الأسئلة.'
-        : state.lectures.length===0 ? 'اختر محاضرة واحدة على الأقل.'
-        : available===0 ? 'لا توجد أسئلة مطابقة لهذا الاختيار حالياً.'
-        : 'اختر نمط الاختبار لتبدأ.';
+      note.textContent = 'لا توجد أسئلة مطابقة لهذا الاختيار حالياً.';
       note.classList.remove('ok');
     }
   }
