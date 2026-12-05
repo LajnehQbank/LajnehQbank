@@ -847,27 +847,33 @@
   }
   .setup-head .side-note{font-size:calc(13px * var(--fs,1));color:var(--slate-soft);font-weight:600;}
   .setup-head .side-note b{color:var(--cyan-deep);}
-  .setup-head h3[data-n]::before{content:attr(data-n);}
-  .setup-section[hidden]{display:none;}
-  .setup-steps{list-style:none;margin:0 0 16px;padding:16px 10px 12px;display:flex;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);}
-  .setup-steps li{flex:1;min-width:0;position:relative;display:flex;justify-content:center;}
-  .setup-steps li::before{content:'';position:absolute;top:15px;inset-inline-start:50%;width:100%;height:2px;background:var(--line);}
-  .setup-steps li:last-child::before{display:none;}
-  .setup-steps li.done::before{background:var(--cyan);}
-  .sstep{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:none;padding:0 4px;font-family:inherit;cursor:pointer;max-width:100%;}
-  .sstep:disabled{cursor:default;}
-  .sstep .s-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--slate-soft);
-    display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:calc(13px * var(--fs,1));font-weight:700;transition:all .2s;}
-  .sstep .s-lbl{font-size:calc(12.5px * var(--fs,1));font-weight:600;color:var(--slate-soft);text-align:center;line-height:1.4;}
-  .setup-steps li.done .s-dot{background:var(--cyan);border-color:var(--cyan);color:#fff;}
-  .setup-steps li.done .s-lbl{color:var(--slate);}
-  .setup-steps li.current .s-dot{background:var(--slate);border-color:var(--slate);color:#fff;box-shadow:0 0 0 4px var(--cyan-pale);}
-  .setup-steps li.current .s-lbl{color:var(--ink);font-weight:800;}
-  .setup-steps li.locked .sstep{opacity:.55;}
-  .setup-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;}
-  .setup-nav button[hidden]{display:none;}
-  .setup-nav .btn-continue{margin-inline-start:auto;}
-  @media (max-width:640px){.sstep .s-lbl{font-size:calc(11.5px * var(--fs,1));}.setup-steps{padding:14px 4px 10px;}}
+  /* تنظيم صفحة الإعداد: كل الأقسام ظاهرة، بطاقات مضغوطة، علامة ✓ لكل قسم مكتمل */
+  .setup-section.done .setup-head h3::before{content:'✓';background:var(--cyan);color:#fff;}
+  .setup-section{transition:border-color .2s;}
+  .setup-section.done{border-color:rgba(18,162,219,.35);}
+  .setup-head-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .sel-pill{background:var(--cyan-pale);color:var(--cyan-deep);font-size:calc(12px * var(--fs,1));font-weight:700;padding:4px 12px;border-radius:100px;}
+  .sel-pill[hidden]{display:none;}
+  .lect-search{width:100%;margin:-4px 0 14px;font:inherit;font-size:calc(14px * var(--fs,1));color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:10px 14px;}
+  .lect-search[hidden]{display:none;}
+  .lect-search:focus{outline:none;border-color:var(--cyan);}
+  .lecture-list{max-height:340px;overflow:auto;padding:2px;}
+  .setup-duo{display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr);gap:16px;align-items:stretch;}
+  .setup-duo .setup-section{margin-bottom:0;display:flex;flex-direction:column;}
+  .setup-duo .stepper-shell{margin:auto;}
+  .setup-duo .mode-grid{grid-template-columns:1fr 1fr;}
+  .setup-main > .setup-section, .setup-main > .setup-duo{margin-bottom:16px;}
+  .setup-main > .setup-duo:last-child{margin-bottom:0;}
+  /* بطاقات مضغوطة: الأيقونة بجنب العنوان */
+  .setup-main .nature-card, .setup-main .mode-card{display:grid;grid-template-columns:auto 1fr;align-items:center;justify-items:start;column-gap:12px;row-gap:6px;padding:14px 16px;}
+  .setup-main .nature-card p, .setup-main .mode-card p{grid-column:1 / -1;}
+  .setup-main .nature-card h4, .setup-main .mode-card h4{align-self:center;}
+  .setup-main .nature-card .n-icon, .setup-main .mode-card .m-icon{width:32px;height:32px;}
+  @media (max-width:900px){
+    .setup-duo{grid-template-columns:1fr;}
+    .setup-duo .setup-section{margin-bottom:0;}
+  }
+  @media (max-width:640px){.setup-duo .mode-grid{grid-template-columns:1fr;}.lecture-list{max-height:300px;}}
   .setup-hint{font-size:calc(12.5px * var(--fs,1));color:var(--slate-soft);margin-top:-8px;margin-bottom:18px;}
   .side-link{background:none;border:none;color:var(--cyan-deep);font-size:calc(13px * var(--fs,1));font-weight:700;text-decoration:underline;padding:0;}
   .side-link:hover{color:var(--cyan);}
@@ -2388,32 +2394,36 @@
     <div class="stage" id="stageSetup" hidden>
       <div class="stage-head setup-stage-head">
         <h2>إعداد الاختبار</h2>
-        <p>أربع خطوات سريعة: نوع الأسئلة، المحاضرات، العدد، النمط — وملخص اختيارك بيظهر بالجنب.</p>
+        <p>اختر نوع الأسئلة والمحاضرات والعدد والنمط، ثم ابدأ — ملخص اختيارك بيظهر بالجنب.</p>
       </div>
       <div class="setup-shell">
         <div class="setup-main">
 
-        <ol class="setup-steps" id="setupSteps" aria-label="خطوات إعداد الاختبار"></ol>
-
-        <div class="setup-section nature-section" id="natureSection" data-sstep="0">
+        <div class="setup-section nature-section" id="natureSection">
           <div class="setup-head">
-            <h3 data-n="1">طبيعة الأسئلة</h3>
+            <h3>طبيعة الأسئلة</h3>
           </div>
           <p class="nature-hint" id="natureHint">👇 حدّد أولاً نوع الأسئلة اللي بدك تتدرب عليها</p>
           <div class="nature-grid" id="natureGrid"></div>
         </div>
 
-        <div class="setup-section" data-sstep="1" hidden>
+        <div class="setup-section" id="lectSection">
           <div class="setup-head">
-            <h3 data-n="2">المحاضرات</h3>
-            <button class="side-link" id="selectAllBtn" onclick="toggleSelectAllLectures()">تحديد / إلغاء الكل</button>
+            <h3>المحاضرات</h3>
+            <div class="setup-head-tools">
+              <span class="sel-pill" id="lectSel" hidden></span>
+              <button class="side-link" id="selectAllBtn" onclick="toggleSelectAllLectures()">تحديد / إلغاء الكل</button>
+            </div>
           </div>
+          <input type="search" class="lect-search" id="lectSearch" placeholder="ابحث عن محاضرة…" oninput="onLectSearch(this.value)" hidden>
           <div class="lecture-list" id="lectureList"></div>
         </div>
 
-        <div class="setup-section" data-sstep="2" hidden>
+        <div class="setup-duo">
+
+        <div class="setup-section" id="countSection">
           <div class="setup-head">
-            <h3 data-n="3">عدد الأسئلة</h3>
+            <h3>عدد الأسئلة</h3>
             <span class="side-note">المتاح: <b id="countAvailable">0</b></span>
           </div>
           <div class="stepper-shell">
@@ -2424,17 +2434,14 @@
           <p class="stepper-note">الحد الأقصى المتاح لهذا الاختيار: <b id="countMax">50</b> سؤال</p>
         </div>
 
-        <div class="setup-section" data-sstep="3" hidden>
+        <div class="setup-section" id="modeSection">
           <div class="setup-head">
-            <h3 data-n="4">طبيعة الاختبار</h3>
+            <h3>طبيعة الاختبار</h3>
           </div>
           <div class="mode-grid" id="modeGrid"></div>
         </div>
-
-        <div class="setup-nav">
-          <button type="button" class="btn-back" id="setupPrev" onclick="setupGo(-1)" hidden>→ السابق</button>
-          <button type="button" class="btn-continue" id="setupNext" onclick="setupGo(1)" disabled>التالي ←</button>
         </div>
+
 
         </div>
 
@@ -7445,7 +7452,7 @@
   }
 
   function selectSubject(subject){
-    setupStep = 0;
+    lectQuery = '';
     state.subject = subject;
     state.nature = null; state.lectures = []; state.mode = null; state.session = null; state.count = 10;
     state.step = 'setup';
@@ -7481,51 +7488,6 @@
     renderCountBlock();
     renderModeBlock();
     updateStartButton();
-    renderSetupSteps();
-  }
-
-  /* ---------- خطوات الإعداد (قسم واحد يظهر كل مرة) ---------- */
-  const SETUP_STEPS = [{t:'نوع الأسئلة'},{t:'المحاضرات'},{t:'العدد'},{t:'النمط'}];
-  let setupStep = 0;
-  function setupStepValid(i){
-    if(i===0) return !!state.nature;
-    if(i===1) return state.lectures.length>0;
-    if(i===2) return availableForSelection()>0 && state.count>=1;
-    if(i===3) return !!state.mode;
-    return false;
-  }
-  function setupMaxReach(){            // أبعد خطوة مسموح الوصول إليها (أول خطوة غير مكتملة)
-    for(let i=0;i<SETUP_STEPS.length-1;i++) if(!setupStepValid(i)) return i;
-    return SETUP_STEPS.length-1;
-  }
-  function renderSetupSteps(){
-    const box = document.getElementById('setupSteps'); if(!box) return;
-    const maxReach = setupMaxReach();
-    if(setupStep > maxReach) setupStep = maxReach;
-    box.innerHTML = SETUP_STEPS.map((st,i)=>{
-      const status = i===setupStep ? 'current' : (i<setupStep || (i<maxReach && setupStepValid(i)) ? 'done' : 'todo');
-      const locked = i>maxReach;
-      const dot = (status==='done') ? '✓' : String(i+1);
-      return `<li class="${status}${locked?' locked':''}"><button type="button" class="sstep" ${locked?'disabled':''} ${status==='current'?'aria-current="step"':''} onclick="setupJump(${i})"><span class="s-dot">${dot}</span><span class="s-lbl">${st.t}</span></button></li>`;
-    }).join('');
-    document.querySelectorAll('#stageSetup .setup-section[data-sstep]').forEach(sec=>{
-      sec.hidden = Number(sec.dataset.sstep) !== setupStep;
-    });
-    const prev = document.getElementById('setupPrev'), next = document.getElementById('setupNext');
-    if(prev) prev.hidden = setupStep===0;
-    if(next){
-      next.hidden = setupStep===SETUP_STEPS.length-1;
-      next.disabled = !setupStepValid(setupStep);
-    }
-  }
-  function setupJump(i){ if(i<=setupMaxReach()){ setupStep = i; renderSetupSteps(); } }
-  function setupGo(d){
-    const n = setupStep + d;
-    if(n<0 || n>=SETUP_STEPS.length) return;
-    if(d>0 && !setupStepValid(setupStep)) return;
-    setupStep = n; renderSetupSteps();
-    const top = document.getElementById('setupSteps');
-    if(top && top.getBoundingClientRect().top < 0) top.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
   const NATURE_ICONS = {
@@ -7551,11 +7513,15 @@
     state.nature = nature;
     state.lectures = [];
     renderSetupStage();
-    setTimeout(()=>{ if(setupStep===0 && state.nature){ setupStep = 1; renderSetupSteps(); } }, 260);   // ننتقل لخطوة المحاضرات تلقائياً
   }
 
+  let lectQuery = '';
+  function onLectSearch(v){ lectQuery = (v||'').trim().toLowerCase(); renderLectureBlock(); }
   function renderLectureBlock(){
     const list = document.getElementById('lectureList');
+    const sSearch = document.getElementById('lectSearch'), sPill = document.getElementById('lectSel');
+    if(sSearch) sSearch.hidden = true;
+    if(sPill) sPill.hidden = true;
     if(!state.nature){
       list.innerHTML = `<div class="lecture-empty">اختر طبيعة الأسئلة أولاً لعرض المحاضرات المتاحة.</div>`;
       return;
@@ -7568,7 +7534,11 @@
       return;
     }
     const checkIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"/></svg>`;
-    list.innerHTML = withCounts.map(({t,count})=>{
+    if(sSearch){ sSearch.hidden = withCounts.length <= 6; if(sSearch.hidden && lectQuery){ lectQuery=''; sSearch.value=''; } }
+    if(sPill){ sPill.hidden = false; sPill.textContent = state.lectures.length + ' من ' + withCounts.length + ' محددة'; }
+    const shown = lectQuery ? withCounts.filter(x=>x.t.toLowerCase().includes(lectQuery)) : withCounts;
+    if(shown.length===0){ list.innerHTML = `<div class="lecture-empty">لا نتائج مطابقة للبحث.</div>`; return; }
+    list.innerHTML = shown.map(({t,count})=>{
       const checked = state.lectures.includes(t);
       return `
         <button class="lecture-item ${checked?'checked':''}" onclick="toggleLecture('${t.replace(/'/g,"\\'")}')">
@@ -7587,7 +7557,6 @@
     renderLectureBlock();
     renderCountBlock();
     updateStartButton();
-    renderSetupSteps();
   }
   function toggleSelectAllLectures(){
     if(!state.nature) return;
@@ -7598,7 +7567,6 @@
     renderLectureBlock();
     renderCountBlock();
     updateStartButton();
-    renderSetupSteps();
   }
 
   function renderCountBlock(){
@@ -7620,7 +7588,6 @@
     clampCount();
     document.getElementById('countInput').value = state.count;
     updateStartButton();
-    renderSetupSteps();
   }
   function stepCount(delta){
     const input = document.getElementById('countInput');
@@ -7647,7 +7614,6 @@
     state.mode = mode;
     renderModeBlock();
     updateStartButton();
-    renderSetupSteps();
   }
 
   function updateStartButton(){
@@ -7657,6 +7623,11 @@
     const btn = document.getElementById('startBtn');
     const note = document.getElementById('startNote');
     btn.disabled = !ready;
+    const mark = (id, ok)=>{ const el = document.getElementById(id); if(el) el.classList.toggle('done', !!ok); };
+    mark('natureSection', !!state.nature);
+    mark('lectSection', state.lectures.length>0);
+    mark('countSection', state.lectures.length>0 && available>0);
+    mark('modeSection', !!state.mode);
     const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
     setTxt('sumSubject', state.subject || '—');
     setTxt('sumNature', (NATURES.find(x=>x.k===state.nature)||{}).label || '—');
