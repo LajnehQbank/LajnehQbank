@@ -1078,10 +1078,24 @@
   .mcq-option.static:hover{box-shadow:none;}
   .mcq-option.static:not(.correct):not(.incorrect):not(.selected):hover{border-color:var(--line);}
   .explain-box{
-    margin-top:14px;padding:16px 18px;background:color-mix(in srgb, var(--cyan) 5%, var(--card));border:1px solid var(--cyan-pale);border-radius:16px;
-    font-size:calc(13px * var(--fs,1));color:var(--slate);line-height:1.85;direction:ltr;text-align:left;font-family:'IBM Plex Mono','Segoe UI',Arial,sans-serif;
+    margin-top:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 8px 24px -18px rgba(18,162,219,.55);direction:ltr;text-align:left;
+    font-family:'IBM Plex Sans Arabic','Tajawal','Segoe UI',sans-serif;font-size:calc(14.5px * var(--fs,1));line-height:1.8;color:var(--slate);
   }
-  .explain-box b{display:block;margin-bottom:6px;color:var(--ink);font-family:inherit;font-size:calc(11.5px * var(--fs,1));letter-spacing:.04em;text-transform:uppercase;}
+  .explain-box > b:first-child{
+    display:flex;align-items:center;gap:9px;padding:10px 18px;color:var(--ink);font-size:calc(14px * var(--fs,1));font-weight:700;
+    background:color-mix(in srgb, var(--cyan) 9%, var(--card));border-bottom:1px solid var(--line);
+  }
+  .explain-box > b:first-child::before{content:"";width:4px;height:17px;border-radius:4px;background:var(--cyan);}
+  .explain-body{padding:14px 18px;overflow-wrap:anywhere;unicode-bidi:plaintext;}
+  .explain-body :is(p,div,span,font,li,b,strong,i,em,u,mark){
+    font-family:inherit !important;color:inherit !important;background:transparent !important;font-size:inherit !important;line-height:inherit !important;
+  }
+  .explain-body :is(b,strong){font-weight:700;color:var(--ink) !important;}
+  .explain-body p{margin:0 0 8px;}
+  .explain-body p:last-child{margin-bottom:0;}
+  .explain-body :is(ul,ol){margin:6px 0;padding-left:22px;}
+  .explain-ref{padding:9px 18px;border-top:1px dashed var(--line);font-size:calc(12.5px * var(--fs,1));color:var(--slate-soft);}
   /* نسبة الطلاب الذين اختاروا كل خيار */
   .mcq-option .opt-pct{margin-inline-start:auto;flex:none;padding-left:10px;font-family:'IBM Plex Mono',monospace;font-size:calc(13px * var(--fs,1));font-weight:600;color:var(--slate-soft);direction:ltr;}
   .mcq-option.correct .opt-pct{color:var(--green);}
@@ -3164,13 +3178,13 @@
       </div>
 
       <div class="field u-mb16">
-        <label for="importFileInput">اختر ملف الأسئلة (txt أو docx أو PDF) — اختياري</label>
-        <input type="file" id="importFileInput" accept=".txt,.docx,.pdf" onchange="handleImportFileChange(event)">
+        <label for="importFileInput">اختر ملف الأسئلة (JSON أو txt أو docx أو PDF) — اختياري</label>
+        <input type="file" id="importFileInput" accept=".json,.txt,.docx,.pdf" onchange="handleImportFileChange(event)">
       </div>
 
       <div class="field u-mb0">
-        <label for="importRawText">أو الصق نص الأسئلة هنا كما هو (نص السؤال، الخيارات، الإجابة، والتفسير)</label>
-        <textarea id="importRawText" dir="ltr" rows="12" placeholder="Paste the question text here exactly as it appears in the file..."></textarea>
+        <label for="importRawText">أو الصق الأسئلة هنا (JSON، أو نص عادي فيه السؤال والخيارات والإجابة والتفسير)</label>
+        <textarea id="importRawText" dir="ltr" rows="12" placeholder='[{"question":"...","options":["...","...","...","..."],"answer":"A","explanation":"...","tags":["Ref: ..."]}]'></textarea>
       </div>
 
       <div class="admin-form-actions">
@@ -7653,7 +7667,10 @@
   }
   function renderExplanationHtml(q){
     if(!q.explanation) return '';
-    return `<div class="explain-box" dir="ltr"><b>Explanation</b>${q.explanation}</div>`;
+    let body = q.explanation, ref = '';
+    const m = body.match(/(?:<br\s*\/?>|\n)\s*(Ref\s*:[^<\n]+?)\s*$/i);
+    if(m){ body = body.slice(0, m.index).replace(/(?:<br\s*\/?>\s*)+$/i, ''); ref = `<div class="explain-ref">${m[1]}</div>`; }
+    return `<div class="explain-box" dir="ltr"><b>Explanation</b><div class="explain-body">${body}</div>${ref}</div>`;
   }
   function selectExamOption(idx){
     const sess = state.session;
@@ -7791,7 +7808,7 @@
         const meta = q.locked
           ? `<span class="locked">🔒 سجّل الدخول لعرض الإجابة النموذجية — <a href="#login" onclick="go('login')">تسجيل الدخول</a></span>`
           : (q.options && q.options.length>=2
-              ? `<div class="mcq-reveal show">${renderOptionsHtml(q,{selectedIndex:userAnswer, revealed:true, showStats:true})}${renderExplanationHtml(q)}${userAnswer==null ? `<div class="explain-box" dir="ltr"><b>Note</b>You did not select an answer for this question.</div>` : ''}</div>`
+              ? `<div class="mcq-reveal show">${renderOptionsHtml(q,{selectedIndex:userAnswer, revealed:true, showStats:true})}${renderExplanationHtml(q)}${userAnswer==null ? `<div class="explain-box" dir="ltr"><b>Note</b><div class="explain-body">You did not select an answer for this question.</div></div>` : ''}</div>`
               : `<div class="reveal-box show">${q.modelAnswer ? q.modelAnswer : 'إجابة نموذجية: راجع ملخص المحاضرة — هذا محتوى تجريبي لغايات العرض.'}</div>`);
         return `
           <article class="q-card">
@@ -9191,6 +9208,46 @@
     return questions.filter(q => q.text || Object.keys(q.options).length);
   }
 
+  /* =================== استيراد الأسئلة من JSON =================== */
+  function parseQuestionsJson(raw){
+    const data = JSON.parse(raw);
+    const list = Array.isArray(data) ? data : (data && Array.isArray(data.questions) ? data.questions : [data]);
+    const str = v => (v === null || v === undefined) ? '' : String(v).trim();
+    const pick = (o, keys) => { for(const k of keys){ if(str(o[k]) !== '') return o[k]; } return ''; };
+    const norm = v => str(v).toLowerCase().replace(/[.\s]+$/, '');
+    return list.filter(o => o && typeof o === 'object').map(o=>{
+      const q = { text: str(pick(o, ['question','question_text','text','stem','q'])), options: {}, correct: '', explanation: str(pick(o, ['explanation','rationale','explain'])), fromJson: true, extraOptions: false };
+      const src = o.options || o.choices;
+      const isArr = Array.isArray(src);
+      IMPORT_OPT_LETTERS.forEach((L, i)=>{
+        let v = isArr ? src[i] : (src ? (src[L] ?? src[L.toLowerCase()]) : undefined);
+        if(v === undefined) v = o['option_' + L.toLowerCase()];
+        if(v && typeof v === 'object') v = v.text;
+        v = str(v).replace(new RegExp('^\\(?' + L + '[\\)\\.:]\\s+', 'i'), '');
+        if(v) q.options[L] = v;
+      });
+      q.extraOptions = !!src && Object.keys(src).length > IMPORT_OPT_LETTERS.length;
+      const ans = str(pick(o, ['answer','correct','correct_option','correct_answer','correctAnswer']));
+      const idx = pick(o, ['correctIndex','correct_index','answerIndex','answer_index']); // يبدأ من 0
+      const byText = Object.keys(q.options).find(k => norm(q.options[k]) === norm(ans));
+      if(byText) q.correct = byText;
+      else if(/^\(?[a-e]\)?[\.]?$/i.test(ans)) q.correct = ans.replace(/[^a-e]/gi,'').toUpperCase();
+      else if(str(idx) !== '') q.correct = IMPORT_OPT_LETTERS[Number(idx)] || '';
+      if(!q.options[q.correct]) q.correct = '';
+      // مرجع Ref: الموجود ضمن tags يُضاف في آخر التفسير
+      const refs = [].concat(o.tags || []).map(str).filter(t => /^ref\s*:/i.test(t) && !q.explanation.includes(t));
+      if(refs.length) q.explanation = [q.explanation, ...refs].filter(Boolean).join('\n');
+      return q;
+    }).filter(q => q.text || Object.keys(q.options).length);
+  }
+
+  /* يحمي النص ويُبقي وسوم التنسيق البسيطة فقط القادمة من JSON */
+  function importHtml(value, fromJson){
+    let out = escapeHtml(value);
+    if(fromJson) out = out.replace(/&lt;(\/?(?:b|strong|i|em|u|br)\s*\/?)&gt;/gi, '<$1>');
+    return out.replace(/\n/g, '<br>');
+  }
+
   function parseImportText(){
     const raw = document.getElementById('importRawText').value;
     if(!raw || !raw.trim()){
@@ -9198,7 +9255,16 @@
       return;
     }
     document.getElementById('adminImportMsg').hidden = true;
-    IMPORT_PARSED = parseQuestionsBulkText(raw);
+    const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+    if(/^[\[{]/.test(cleaned)){
+      try{ IMPORT_PARSED = parseQuestionsJson(cleaned); }
+      catch(err){
+        showImportMsg('adminImportMsg', 'صيغة JSON غير صحيحة: ' + err.message);
+        return;
+      }
+    }else{
+      IMPORT_PARSED = parseQuestionsBulkText(raw);
+    }
     if(IMPORT_PARSED.length === 0){
       showImportMsg('adminImportMsg', 'تعذّر العثور على أي سؤال في النص. تأكد من التنسيق: نص السؤال، ثم الخيارات (A/B/C..)، ثم سطر Answer:، ثم Explanation: (اختياري).');
       return;
@@ -9221,6 +9287,7 @@
       const warnings = [];
       if(!q.text.trim()) warnings.push('نص السؤال فارغ');
       if(Object.keys(q.options).length < 2) warnings.push('أقل من خيارين');
+      if(q.extraOptions) warnings.push('أكثر من 5 خيارات — تم أخذ أول 5 فقط');
       if(!q.correct) warnings.push('لم يتم تحديد الإجابة الصحيحة تلقائياً — الرجاء اختيارها يدوياً');
       const warnBox = warnings.length ? `<div class="form-note" style="background:var(--amber);color:#fff;margin-bottom:10px;">⚠️ ${warnings.join(' — ')}</div>` : '';
       return `
@@ -9282,14 +9349,14 @@
 
     const rows = IMPORT_PARSED.map(q=>({
       batch, subject, lecture, kind, type: QUESTION_TYPE,
-      question_text: escapeHtml(q.text).replace(/\n/g, '<br>'),
-      option_a: q.options['A'] ? escapeHtml(q.options['A']) : null,
-      option_b: q.options['B'] ? escapeHtml(q.options['B']) : null,
-      option_c: q.options['C'] ? escapeHtml(q.options['C']) : null,
-      option_d: q.options['D'] ? escapeHtml(q.options['D']) : null,
-      option_e: q.options['E'] ? escapeHtml(q.options['E']) : null,
+      question_text: importHtml(q.text, q.fromJson),
+      option_a: q.options['A'] ? importHtml(q.options['A'], q.fromJson) : null,
+      option_b: q.options['B'] ? importHtml(q.options['B'], q.fromJson) : null,
+      option_c: q.options['C'] ? importHtml(q.options['C'], q.fromJson) : null,
+      option_d: q.options['D'] ? importHtml(q.options['D'], q.fromJson) : null,
+      option_e: q.options['E'] ? importHtml(q.options['E'], q.fromJson) : null,
       correct_option: q.correct || null,
-      explanation: q.explanation ? escapeHtml(q.explanation).replace(/\n/g, '<br>') : null,
+      explanation: q.explanation ? importHtml(q.explanation, q.fromJson) : null,
     }));
 
     const btn = document.getElementById('importConfirmBtn');
