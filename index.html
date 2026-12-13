@@ -1087,7 +1087,8 @@
     background:color-mix(in srgb, var(--cyan) 9%, var(--card));border-bottom:1px solid var(--line);
   }
   .explain-box > b:first-child::before{content:"";width:4px;height:17px;border-radius:4px;background:var(--cyan);}
-  .explain-body{padding:14px 18px;overflow-wrap:anywhere;unicode-bidi:plaintext;}
+  .explain-body{padding:14px 18px;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start;}
+  .explain-body *, .mcq-option .opt-text, .rte-editor{unicode-bidi:plaintext;text-align:start;}
   .explain-body :is(p,div,span,font,li,b,strong,i,em,u,mark){
     font-family:inherit !important;color:inherit !important;background:transparent !important;font-size:inherit !important;line-height:inherit !important;
   }
@@ -1140,7 +1141,7 @@
   .tag.type{background:#EEF1F3;color:var(--slate-soft);}
   .q-card h4{font-size:calc(15.5px * var(--fs,1));font-weight:700;line-height:1.7;color:var(--ink);}
   .q-card h4.q-en, .exam-card h3.q-en{
-    direction:ltr;text-align:left;unicode-bidi:plaintext;
+    direction:ltr;text-align:start;unicode-bidi:plaintext;
     font-family:'IBM Plex Sans Arabic','Segoe UI',Arial,sans-serif;
   }
   .exam-card h3.q-en{
@@ -8839,7 +8840,7 @@
       }
 
       const explanationHtml = row.explanation
-        ? `<div class="pdf-q-explanation" dir="ltr"><b>Explanation:</b> ${escapeHtml(row.explanation)}</div>`
+        ? `<div class="pdf-q-explanation" dir="ltr"><b>Explanation:</b> <div style="white-space:pre-line;unicode-bidi:plaintext;">${escapeHtml(row.explanation.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,''))}</div></div>`
         : '';
 
       const lectureLine = row.lecture ? `<div class="pdf-q-lecture">${escapeHtml(row.lecture)}</div>` : '';
@@ -9209,6 +9210,21 @@
   }
 
   /* =================== استيراد الأسئلة من JSON =================== */
+  function buildExplanation(x){
+    if(!x || typeof x !== 'object') return String(x || '').trim();
+    const t = v => String(v || '').trim();
+    const ar = /[\u0600-\u06FF]/.test(t(x.idea) + t(x.correct));
+    const rlm = ar ? '\u200F' : '';
+    const wrong = Object.entries(x.wrong || {}).filter(([,v]) => t(v))
+      .map(([k,v]) => `${rlm}• <b>${Array.isArray(x.wrong) ? '' : k + ': '}</b>${t(v)}`).join('\n');
+    return [
+      [ar ? '💡 فكرة السؤال' : '💡 Key idea', t(x.idea)],
+      [ar ? '✅ ليش الإجابة صح' : '✅ Why it is correct', t(x.correct)],
+      [ar ? '❌ ليش الخيارات الثانية غلط' : '❌ Why the others are wrong', wrong],
+    ].filter(([,body]) => body)
+     .map(([head,body]) => `${rlm}<b>${head}</b>\n${rlm}${body.startsWith(rlm + '•') ? body.slice(rlm.length) : body}`).join('\n\n');
+  }
+
   function parseQuestionsJson(raw){
     const data = JSON.parse(raw);
     const list = Array.isArray(data) ? data : (data && Array.isArray(data.questions) ? data.questions : [data]);
@@ -9216,7 +9232,7 @@
     const pick = (o, keys) => { for(const k of keys){ if(str(o[k]) !== '') return o[k]; } return ''; };
     const norm = v => str(v).toLowerCase().replace(/[.\s]+$/, '');
     return list.filter(o => o && typeof o === 'object').map(o=>{
-      const q = { text: str(pick(o, ['question','question_text','text','stem','q'])), options: {}, correct: '', explanation: str(pick(o, ['explanation','rationale','explain'])), fromJson: true, extraOptions: false };
+      const q = { text: str(pick(o, ['question','question_text','text','stem','q'])), options: {}, correct: '', explanation: buildExplanation(pick(o, ['explanation','rationale','explain'])), fromJson: true, extraOptions: false };
       const src = o.options || o.choices;
       const isArr = Array.isArray(src);
       IMPORT_OPT_LETTERS.forEach((L, i)=>{
